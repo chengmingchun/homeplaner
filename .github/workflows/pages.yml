@@ -23,7 +23,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p _site/models/island-layout _site/renders/{20261108,20261108-ideal}
-          cp index.html model.html model-viewer.js _site/
+          cp index.html model.html model-viewer.js renders.html _site/
           cp -r vendor _site/
           cp models/island-layout/*.{glb,blend,png} _site/models/island-layout/
           cp model.html _site/planning.html

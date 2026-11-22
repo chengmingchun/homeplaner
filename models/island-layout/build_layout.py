@@ -1,6 +1,7 @@
 """Furniture and door proposal on the November plan. All coordinates are in meters."""
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -144,6 +145,13 @@ silver=material('Burnished bronze','6B5140',.31)
 dark=material('Dark bronze profiles','48362C',.38)
 walnut=material('Natural walnut','816349',.44)
 fabric=material('Warm linen upholstery','E0D3C1',.83)
+fog_blue=material('Dusty blue linen','788D9E',.76)
+fog_light=material('Pale dusty blue wool','9AA8B4',.85)
+dining_oak=material('Matte finished dining oak','BF9F77',.51)
+soft_white=material('Natural flax curtain','E2D8CB',.87)
+rug_weave=material('Oatmeal wool woven rug','C9B9A5',.91)
+paper=material('Warm art paper','E6DCD0',.86)
+ceramic_blue=material('Glazed grey-blue stoneware','7C90A1',.32)
 tile=material('Polished warm greige porcelain','D7CEC2',.17)
 grout=material('Warm grey joints','AAA08E',.57)
 plaster=bpy.data.materials['Plaster']
@@ -172,7 +180,7 @@ prefixes=('Boardgame','MapLand','CardDeck','GameChair','DeskNorth','DeskDrawers'
           'Study low cabinet','Study lower front','Study lower pull','Study upper cabinet','Study overhead',
           'Study open shelf','Study shelf light','Study game box','Study boardgame box',
           'Cabinet coffee top','Coffee cabinet','MasterBathtub','MasterVanity','MasterBasin',
-          'MasterToilet','CommonVanity','CommonBasin')
+          'MasterToilet','CommonVanity','CommonBasin','CloudSeat','CloudBack','CloudArmNorth','CloudChaise','LoosePillow')
 for obj in list(bpy.data.objects):
     if obj.name.startswith(prefixes) and not obj.get('wall'):
         bpy.data.objects.remove(obj,do_unlink=True)
@@ -202,8 +210,6 @@ for obj in bpy.data.objects:
         continue
     if obj.name.startswith(('EntryConsole','TVConsole','CoffeeTable')):
         assign(obj,walnut)
-    if obj.name.startswith(('Cloud','LoosePillow')):
-        assign(obj,slate if obj.name=='LoosePillow.001' else fabric)
 
 # User-confirmed north window. Clear opening and sill are provisional.
 bpy.data.objects.remove(bpy.data.objects['Wall_KitchenNorth'], do_unlink=True)
@@ -582,9 +588,9 @@ for y,mat in [(3.117,slate),(3.341,blue)]:
     box('Switch controller',(6.544,6.585,y,y+.026,.968,1.064),mat,.005)
 
 # A low soft lounge in the freed-up north bay faces the console display.
-def upholstery(name,x,y,z,axes,tilt=0,turn=0):
+def upholstery(name,x,y,z,axes,tilt=0,turn=0,mat=fabric):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=36,ring_count=20,location=point(x,y,z))
-    obj=attach(bpy.context.object,name,fabric)
+    obj=attach(bpy.context.object,name,mat)
     obj.scale=axes
     obj.rotation_euler.y=tilt
     obj.rotation_euler.z=turn
@@ -594,7 +600,7 @@ def upholstery(name,x,y,z,axes,tilt=0,turn=0):
 
 
 upholstery('Potato lounge soft bottom',5.779,2.071,.210,(.431,.417,.190),.03,.13)
-upholstery('Potato lounge deep seat',5.711,2.065,.341,(.345,.337,.168),.06,.15)
+upholstery('Potato lounge deep seat',5.711,2.065,.341,(.345,.337,.168),.06,.15,fog_light)
 upholstery('Potato lounge reclined back',6.050,2.044,.557,(.158,.405,.292),-.29,.13)
 for y in [1.775,2.365]:
     upholstery('Potato lounge floppy bolster',5.729,y,.420,(.320,.120,.128),.04,.13)
@@ -666,18 +672,72 @@ for obj in bpy.data.objects:
         obj.location.y-=.011
         obj.location.z+=.012
 
+# Finish the upper frames of existing hinged doors without changing the openings.
+door_finish=bpy.data.materials['Oak']
+for name,(x1,y1,x2,y2) in PLAN['doors'].items():
+    if name=='GuestSE_West':
+        continue
+    if abs(y2-y1)<.001:
+        bounds=(min(x1,x2),max(x1,x2),y1-.032,y1+.032,2.137,2.201)
+    else:
+        bounds=(x1-.032,x1+.032,min(y1,y2),max(y1,y2),2.137,2.201)
+    reparent(box('Finished door head '+name,bounds,door_finish,.003),bpy.data.objects['Doors'])
+
+
+def upholstered_cushion(name,x,y,z,axes,mat,tilt=0,turn=0):
+    obj=upholstery(name,x,y,z,axes,tilt,turn,mat)
+    for vertex in obj.data.vertices:
+        ux,uy,uz=vertex.co
+        exponent=.71
+        edge=.006*math.cos(8*ux)*math.sin(6*uy)*(1-abs(uz))
+        vertex.co=(math.copysign(abs(ux)**exponent,ux),math.copysign(abs(uy)**exponent,uy),
+                   math.copysign(abs(uz)**exponent,uz)+edge)
+    return obj
+
+
+def bedcover(name,x1,x2,y1,y2,z,mat,lift=0):
+    cols,rows=23,25
+    vertices=[]
+    for row in range(rows):
+        v=row/(rows-1)
+        y=y1+(y2-y1)*v
+        for col in range(cols):
+            u=col/(cols-1)
+            x=x1+(x2-x1)*u
+            q=(x-.7)*17
+            scallop=.008*math.sin(q+.5*v)+.004*math.cos(x*28+y*12)
+            drape=.059*(abs(v-.5)*2)**16+.035*u**17
+            vertices.append(point(x,y,z+lift+scallop-drape))
+    faces=[]
+    for row in range(rows-1):
+        for col in range(cols-1):
+            k=row*cols+col
+            faces.append((k,k+cols,k+cols+1,k+1))
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    attach(obj,name,mat)
+    for face in mesh.polygons:
+        face.use_smooth=True
+    finish=obj.modifiers.new('Layered cloth hem','SOLIDIFY')
+    finish.thickness=.013
+
+
 # Three bedrooms share a west-oriented bed and flat-front storage.
-def bedroom_bed(name,head_x,center_y,width,length,head_height):
+def bedroom_bed(name,head_x,center_y,width,length,head_height,throw_mat):
     bounds=(center_y-width/2,center_y+width/2)
     y1,y2=bounds
     box(name+' platform',(head_x+.01,head_x+length+.09,y1-.04,y2+.04,.06,.32),ivory,.032)
     box(name+' mattress',(head_x+.042,head_x+length+.052,y1,y2,.32,.513),fabric,.054)
-    box(name+' low headboard',(head_x-.018,head_x+.055,y1-.075,y2+.075,.215,head_height),blue,.029)
-    box(name+' duvet',(head_x+.54,head_x+length+.038,y1+.032,y2-.032,.51,.591),fabric,.033)
+    box(name+' low headboard',(head_x-.018,head_x+.055,y1-.075,y2+.075,.215,head_height),fabric,.029)
+    box(name+' duvet fill',(head_x+.52,head_x+length+.034,y1+.012,y2-.012,.49,.556),fabric,.031)
+    bedcover(name+' duvet',head_x+.511,head_x+length+.075,y1-.036,y2+.036,.582,fabric)
     for shift in [-width*.226,width*.226]:
         y=center_y+shift
-        box(name+' pillow',(head_x+.13,head_x+.48,y-.201,y+.201,.513,.601),ivory,.036)
-    box(name+' woven throw',(head_x+length-.46,head_x+length+.02,y1+.036,y2-.037,.588,.619),slate,.015)
+        upholstered_cushion(name+' pillow',head_x+.306,y,.561,(.190,.207,.073),fabric,-.11,.03)
+    bedcover(name+' woven throw',head_x+length-.454,head_x+length+.058,y1-.033,y2+.033,.598,throw_mat)
 
 
 def east_wardrobe(name,x1,x2,y_start,y_end,count):
@@ -690,14 +750,14 @@ def east_wardrobe(name,x1,x2,y_start,y_end,count):
         box(name+' recessed pull',(x1-.002,x1+.004,y+bay-.040,y+bay-.025,.924,1.125),silver,.002)
 
 
-bedroom_bed('Master west-head bed',.28,10.73,1.8,2.0,1.04)
+bedroom_bed('Master west-head bed',.28,10.73,1.8,2.0,1.04,fog_blue)
 box('Master north nightstand',(.25,.69,9.39,9.76,.05,.49),ivory,.032)
 box('Master south nightstand',(.25,.69,11.69,12.09,.05,.49),ivory,.032)
 east_wardrobe('Master east wardrobes',3.207,3.793,9.49,12.30,5)
-bedroom_bed('NW west-head bed',1.002,3.36,1.5,2.0,.78)
+bedroom_bed('NW west-head bed',1.002,3.36,1.5,2.0,.78,fog_light)
 box('NW bedside cabinet',(1.01,1.38,2.16,2.51,.05,.48),ivory,.022)
 east_wardrobe('NW east wardrobes',3.683,4.27,1.62,3.94,4)
-bedroom_bed('SE west-head bed',9.955,10.57,1.5,2.0,.93)
+bedroom_bed('SE west-head bed',9.955,10.57,1.5,2.0,.93,fog_light)
 box('SE bedside cabinet',(9.939,10.27,11.39,11.64,.05,.47),ivory,.023)
 # The narrow southeast bedroom uses the north wall for its matching cabinet.
 box('SE north wardrobe body',(10.48,12.54,8.455,9.054,.065,2.41),ivory,.008)
@@ -713,19 +773,126 @@ box('Island stone prep worktop',(5.244,6.424,island_n,island_s,.873,.925),bone,.
 for y1,y2 in [(7.226,7.69),(7.696,8.178)]:
     box('Island concealed storage doors',(5.269,5.295,y1,y2,.087,.853),walnut,.008)
     box('Island cabinet finger pull',(5.264,5.271,y1+.025,y2-.025,.828,.847),dark,.003)
-box('Attached lower dining worktop',(6.344,8.233,7.218,8.186,.715,.758),pale_oak,.018)
+box('Attached lower dining worktop',(6.344,8.233,7.218,8.186,.715,.758),dining_oak,.018)
 box('Dining outer inset panel support',(8.082,8.135,7.515,7.885,.029,.715),walnut,.012)
 for x in [6.724,7.313,7.907]:
     for y in [6.971,8.480]:
-        box('Island chair seat',(x-.212,x+.212,y-.202,y+.202,.418,.469),fabric,.023)
+        chair_cover=fog_blue if abs(x-7.313)<.002 else fabric
+        box('Island chair seat',(x-.212,x+.212,y-.202,y+.202,.418,.469),chair_cover,.023)
         back=y-.21 if y<island_n else y+.21
-        box('Island chair back',(x-.214,x+.214,back-.025,back+.025,.456,.818),blue,.022)
+        box('Island chair back',(x-.214,x+.214,back-.025,back+.025,.456,.818),chair_cover,.022)
         for dx in [-.153,.153]:
             for dy in [-.149,.149]:
                 cylinder('Island chair leg',x+dx,y+dy,.216,.015,.406,silver)
 box('Island table tray',(6.925,7.265,7.51,7.81,.759,.771),slate,.006)
 for y in [7.587,7.727]:
     cylinder('Island ceramic tumbler',7.074,y,.817,.036,.09,ivory)
+
+# Styling follows the same furniture geometry as the interactive model.
+def curtain(name,x1,x2,y,bottom,top):
+    cols=36
+    vertices=[]
+    for row in range(8):
+        v=row/7
+        for i in range(cols):
+            u=i/(cols-1)
+            pleat=.033*math.sin(u*math.tau*4)+.010*math.sin(u*math.tau*9+v)
+            vertices.append(point(x1+(x2-x1)*u,
+                                  y+pleat*(.86+.14*v)+.016*math.sin(math.pi*v),
+                                  bottom+(top-bottom)*v+.009*math.cos(u*math.tau*4)*(1-v)))
+    faces=[]
+    for row in range(7):
+        for i in range(cols-1):
+            k=row*cols+i
+            faces.append((k,k+1,k+cols+1,k+cols))
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    attach(obj,name,soft_white)
+    for face in mesh.polygons:
+        face.use_smooth=True
+    lining=obj.modifiers.new('Cloth thickness','SOLIDIFY')
+    lining.thickness=.002
+
+
+for name,x1,x2,y,bottom,top in [
+    ('Living left stacked linen',4.61,5.09,12.305,.042,2.709),
+    ('Living right stacked linen',8.929,9.406,12.305,.042,2.709),
+    ('Master left stacked linen',.641,1.083,12.301,.044,2.698),
+    ('Master right stacked linen',2.762,3.145,12.301,.044,2.698),
+    ('Guest north left linen',1.660,1.994,1.603,.844,2.614),
+    ('Guest north right linen',3.132,3.500,1.603,.844,2.614),
+    ('Guest southeast left linen',10.280,10.624,11.582,.043,2.630),
+    ('Guest southeast right linen',11.982,12.324,11.582,.043,2.630),
+]:
+    curtain(name,x1,x2,y,bottom,top)
+
+# Living room textiles, a soft base under the existing L sofa and muted art.
+box('Living wool rug',(4.542,8.291,9.154,12.213,.020,.033),rug_weave,.011)
+box('Cloud main upholstered base',(4.588,5.541,9.338,11.863,.051,.295),fabric,.090)
+box('Cloud chaise upholstered base',(4.813,6.318,11.237,12.087,.051,.283),fabric,.088)
+for y in [9.852,10.573]:
+    upholstered_cushion('Soft sofa seat',5.126,y,.345,(.431,.382,.108),fabric)
+for y in [9.796,10.558,11.577]:
+    upholstered_cushion('Soft sofa back',4.735,y,.559,(.214,.408,.291),fabric,-.16)
+upholstered_cushion('Soft sofa chaise mattress',5.487,11.658,.355,(.843,.424,.113),fabric)
+upholstered_cushion('Soft sofa north arm',5.003,9.445,.435,(.445,.157,.243),fabric)
+upholstered_cushion('Living fog-blue scatter cushion',5.034,10.478,.585,(.118,.231,.222),fog_blue,-.27,.19)
+upholstered_cushion('Living light blue scatter cushion',5.060,11.717,.529,(.128,.222,.177),fog_light,-.21,-.21)
+upholstered_cushion('Living warm linen cushion',5.013,9.873,.569,(.117,.207,.200),soft_white,-.19,.09)
+box('Living art oak frame',(4.028,4.053,9.887,11.161,1.30,2.027),pale_oak,.009)
+box('Living art warm paper',(4.052,4.056,9.905,11.142,1.319,2.010),paper,.003)
+for y,z,r,color in [(10.23,1.711,.197,fog_blue),(10.579,1.633,.176,fog_light),
+                     (10.833,1.519,.121,rug_weave)]:
+    shape=cylinder('Living art muted relief',4.058,y,z,r,.005,color)
+    shape.rotation_euler.y=math.pi/2
+cylinder('Lounge floor lamp base',4.34,9.652,.047,.138,.037,silver)
+cylinder('Lounge floor lamp stem',4.34,9.652,.774,.011,1.44,silver)
+cylinder('Lounge linen lamp shade',4.34,9.652,1.439,.129,.268,soft_white)
+cylinder('Lounge lamp diffuser',4.34,9.652,1.306,.116,.009,light)
+box('Living coffee-table cloth book',(6.426,6.665,10.397,10.728,.342,.365),fog_blue,.006)
+box('Living coffee-table paper book',(6.462,6.656,10.431,10.695,.366,.384),paper,.004)
+cylinder('Living low ceramic vessel',6.824,10.765,.399,.062,.114,ceramic_blue)
+box('Media niche timber display books',(9.352,9.451,11.991,12.145,.550,.615),paper,.003)
+cylinder('Media niche short vessel',9.404,9.644,.615,.057,.134,ceramic_blue)
+
+# Entry, kitchen and the bedrooms get the kind of small objects left out on furniture.
+box('Entry oak mirror backing',(9.984,10.566,6.448,6.473,.985,2.126),pale_oak,.018)
+box('Entry mirror face',(10.002,10.55,6.442,6.448,1.005,2.106),mirror,.009)
+box('Entry key tray',(10.027,10.286,6.169,6.346,.792,.811),fog_light,.013)
+cylinder('Entry glazed vase',10.438,6.234,.888,.077,.192,ceramic_blue)
+for x,y in [(10.411,6.210),(10.444,6.245),(10.475,6.232)]:
+    cylinder('Entry foliage stem',x,y,1.058,.004,.241,slate)
+    upholstery('Entry simple foliage',x+.026,y,1.163,(.038,.016,.028),.22,.3,slate)
+
+for y,h in [(1.238,.17),(1.421,.205),(1.594,.132)]:
+    cylinder('Kitchen stoneware jar',8.999,y,.914+h/2,.054,h,ceramic_blue if y==1.421 else ceramic)
+    cylinder('Kitchen oak jar lid',8.999,y,.918+h,.055,.012,dining_oak)
+cylinder('Kitchen quiet soap pump',8.38,.332,.980,.031,.133,ceramic_blue)
+box('Kitchen folded linen',(7.08,7.26,2.905,3.181,.913,.943),soft_white,.010)
+box('Dining shallow place mat',(7.622,7.998,7.795,8.081,.758,.764),soft_white,.012)
+cylinder('Dining matte dish',7.81,7.929,.775,.095,.022,paper)
+
+for label,x,y,z in [('Master',.467,9.541,.49),('North guest',1.220,2.326,.48),
+                    ('Southeast guest',10.095,11.510,.47)]:
+    cylinder(label+' ceramic lamp base',x,y,z+.046,.059,.092,ceramic_blue)
+    cylinder(label+' linen bedside shade',x,y,z+.158,.090,.166,soft_white)
+    cylinder(label+' bedside diffuser',x,y,z+.078,.078,.008,light)
+box('Master dressing softly woven rug',(.594,3.153,9.624,11.952,.019,.032),rug_weave,.014)
+box('Master bath folded blue towel',(2.940,3.09,6.698,6.886,.851,.889),fog_light,.013)
+cylinder('Guest vanity soap ceramic',3.535,6.226,.920,.045,.124,ceramic_blue)
+box('Guest vanity hand towel',(3.416,3.655,5.938,6.128,.861,.897),fog_light,.013)
+for x in [6.84,8.01]:
+    upholstered_cushion('Outdoor dusty blue cushion',x,14.075,.477,(.253,.244,.057),fog_light,.02,0)
+foliage_random=random.Random(21101)
+for obj in list(bpy.data.objects):
+    if obj.name.startswith(('Leaves','CornerPlant')) and obj.type=='MESH':
+        obj.scale.z*=foliage_random.uniform(.29,.56)
+        obj.scale.x*=foliage_random.uniform(.76,1.19)
+        obj.rotation_euler.z=foliage_random.uniform(-math.pi,math.pi)
+        obj.rotation_euler.y=foliage_random.uniform(-.98,.98)
 
 # Dry-area tile is continuous on a single 800-mm grid through the house.
 dry_rooms=('Living','Kitchen','StudyGames','MasterBedroom','GuestBedroomNW','GuestBedroomSE')
@@ -764,7 +931,7 @@ bpy.context.collection.objects.link(obj)
 attach(obj,'Pearl porcelain joint grid',grout)
 
 assert bearing_snapshot==(tuple(wall.location),tuple(tuple(v.co) for v in wall.data.vertices))
-scene['scheme']='Warm understated Italian interiors with a split-height island'
+scene['scheme']='Warm Italian palette with dusty blue accents and finished-room views'
 scene['kitchenNorthWindow']='Confirmed by owner; opening width and sill height are provisional'
 scene['laundryLocation']='Conditional recess at east of master bath; confirm partition and plumbing'
 scene['doorFrameHeightM']=2.35
@@ -789,19 +956,19 @@ if not draft and not render_only:
                              use_visible=False,export_apply=True)
 
 # Blender resolves the grain procedurally; the browser model uses the same base colors.
-def add_wood_grain(mat):
+def add_wood_grain(mat,direction=(68,68,2.2)):
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     shader = nodes.get('Principled BSDF')
     base = tuple(shader.inputs['Base Color'].default_value)
     coord = nodes.new('ShaderNodeTexCoord')
     scale = nodes.new('ShaderNodeVectorMath')
     scale.operation = 'MULTIPLY'
-    scale.inputs[1].default_value = (82,82,2.4)
+    scale.inputs[1].default_value = direction
     grain = nodes.new('ShaderNodeTexNoise')
     grain.inputs['Scale'].default_value = 1
     grain.inputs['Detail'].default_value = 2.5
     ramp = nodes.new('ShaderNodeValToRGB')
-    for stop,pos,gain in zip(ramp.color_ramp.elements,[.20,.77],[.65,1.24]):
+    for stop,pos,gain in zip(ramp.color_ramp.elements,[.20,.77],[.79,1.17]):
         stop.position = pos
         stop.color = (*(min(channel*gain,1) for channel in base[:3]),1)
     links.new(coord.outputs['Object'],scale.inputs[0])
@@ -812,6 +979,28 @@ def add_wood_grain(mat):
 
 for wood in [walnut,bpy.data.materials['Wrap | white oak'],bpy.data.materials['Wrap | pale oak']]:
     add_wood_grain(wood)
+add_wood_grain(dining_oak,(2.2,96,37))
+
+
+def microtexture(mat, frequency, distance):
+    nodes,links=mat.node_tree.nodes,mat.node_tree.links
+    shader=nodes.get('Principled BSDF')
+    coordinates=nodes.new('ShaderNodeTexCoord')
+    noise=nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value=frequency
+    noise.inputs['Detail'].default_value=2
+    bump=nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value=.24
+    bump.inputs['Distance'].default_value=distance
+    links.new(coordinates.outputs['Object'],noise.inputs['Vector'])
+    links.new(noise.outputs['Fac'],bump.inputs['Height'])
+    links.new(bump.outputs['Normal'],shader.inputs['Normal'])
+
+
+for cloth in [fabric,fog_blue,fog_light,soft_white,rug_weave]:
+    microtexture(cloth,225,.0015)
+for finish in [bone,bath_tile,wet_tile,plaster]:
+    microtexture(finish,72,.0008)
 if not draft and not render_only:
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'home-21101-island-layout.blend'))
 
@@ -853,7 +1042,21 @@ area('Utility ceiling fill',(10.04,7.43,2.68),(10.40,7.18,.9),38,.86,1.2,warm)
 area('Master bath ceiling fill',(1.68,7.30,2.69),(1.56,7.00,.65),104,1.4,.93,warm)
 area('Master bath right-side fill',(2.71,7.31,2.69),(2.60,7.04,.65),70,.95,.75,warm)
 area('Guest washbasin alcove',(3.37,5.41,2.67),(3.33,6.13,.63),57,.65,.70,warm)
+area('Entry wall wash',(10.33,5.57,2.67),(10.23,6.36,1.17),64,.68,.68,warm)
+area('North guest daylight',(2.55,1.153,1.56),(2.40,3.60,.80),140,1.52,1.10,day)
+area('North guest ceiling bounce',(2.60,2.61,2.70),(2.19,3.40,.72),67,1.45,1.61,warm)
+area('South guest daylight',(11.28,12.08,1.29),(11.08,10.12,.70),173,1.65,1.35,day)
+area('South guest ceiling bounce',(11.23,9.94,2.68),(11.19,10.48,.70),62,1.34,1.40,warm)
+area('Warm lounge lamp',(4.34,9.67,1.362),(4.53,10.20,.66),18,.14,.12,(1,.88,.76))
+area('Media warm niche wash',(9.37,10.91,1.93),(9.15,10.91,.91),23,2.20,.16,warm)
 area('Master fill',(2.65,9.7,2.73),(2.03,10.83,.75),86,1.95,1.55,warm)
+area('Terrace soft sky',(7.56,17.96,5.72),(7.59,13.08,.35),740,7.6,5.2,day)
+bpy.ops.object.light_add(type='SUN',rotation=(math.radians(32),math.radians(-26),math.radians(-30)))
+terrace_sun=bpy.context.object
+terrace_sun.name='Terrace sunlight'
+terrace_sun.data.energy=0
+terrace_sun.data.angle=math.radians(7)
+terrace_sun.data.color=(1,.95,.88)
 box('Island silver pendant blade',(6.15,7.84,7.732,7.775,2.123,2.171),silver,.009)
 box('Island pendant light',(6.20,7.79,7.74,7.767,2.114,2.124),light,.004)
 for x in [6.26,7.71]:
@@ -863,8 +1066,9 @@ world=scene.world.node_tree.nodes['Background']
 world.inputs[0].default_value=(.79,.85,.94,1)
 world.inputs[1].default_value=.48
 scene.render.engine='CYCLES'
-scene.cycles.samples=96 if not draft else 20
+scene.cycles.samples=72 if not draft else 14
 scene.cycles.use_denoising=True
+scene.cycles.adaptive_threshold=.024
 scene.cycles.transparent_max_bounces=14
 try:
     prefs=bpy.context.preferences.addons['cycles'].preferences
@@ -878,13 +1082,13 @@ except (AttributeError,TypeError,RuntimeError):
     pass
 scene.view_settings.view_transform='AgX'
 scene.view_settings.look='AgX - Medium High Contrast'
-scene.view_settings.exposure=-.42
+scene.view_settings.exposure=-.47
 scene.render.image_settings.file_format='PNG'
 scene.render.resolution_x=1800
 scene.render.resolution_y=1125
 scene.render.resolution_percentage=48 if draft else 100
 views={
-    '01-island-and-doors':((4.46,10.24,1.65),(6.94,6.34,1.08),22),
+    '01-island-and-doors':((4.84,10.36,1.65),(6.94,6.34,1.08),22),
     '02-office':((6.20,4.405,1.65),(5.27,2.00,.94),18),
     '03-master-bedroom':((2.96,8.83,1.60),(1.99,10.92,1.15),20),
     '04-kitchen-door-closed':((6.05,8.20,1.60),(6.67,4.62,1.23),26),
@@ -897,6 +1101,12 @@ views={
     '11-master-bath':((2.82,8.018,1.47),(1.64,6.94,.80),14),
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
     '13-guest-vanity':((3.465,5.030,1.54),(3.29,6.12,.944),16),
+    '15-living-room':((6.91,8.77,1.65),(6.92,10.91,1.20),15.5),
+    '16-north-guest':((3.58,4.51,1.50),(2.03,3.17,1.01),17),
+    '17-southeast-guest':((12.48,9.31,1.52),(10.68,10.88,1.02),18),
+    '18-south-terrace':((11.61,14.59,1.63),(6.79,13.97,.88),21),
+    '19-entrance':((9.71,4.98,1.54),(10.08,6.29,1.17),17),
+    '20-whole-home':((13.6,22.5,25.0),(6.40,7.79,.50),20),
     '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
 }
 def swing_about(obj, pivot, angle):
@@ -920,6 +1130,13 @@ for name,(location,target,lens) in views.items():
         swing_about(south_pair[1],point(4.067,y4,0),-math.pi/2)
         swing_about(south_pair[0],point(4.067,(y3+y4)/2,0),-math.pi/2)
         south_pair[0].location.y-=(y4-y3)/2-.033
+    outside_view=name in ('18-south-terrace','20-whole-home')
+    bpy.data.objects['South daylight'].data.energy=0 if outside_view else 570
+    bpy.data.objects['Master daylight'].data.energy=0 if outside_view else 230
+    bpy.data.objects['South guest daylight'].data.energy=0 if outside_view else 173
+    terrace_sun.data.energy=1.35 if outside_view else .18
+    world.inputs[0].default_value=(.84,.92,1,1) if outside_view else (.79,.85,.94,1)
+    world.inputs[1].default_value=.72 if outside_view else .48
     close=name=='04-kitchen-door-closed'
     for parked,closed in [(open_group,closed_group),(study_open,study_closed)]:
         for obj in parked.children:
@@ -933,11 +1150,16 @@ for name,(location,target,lens) in views.items():
         bpy.data.objects['Render ceiling'].hide_render=True
         # Reveal the real south doorway and wet-room entrance in plan.
         for obj in bpy.data.objects:
-            if obj.name.startswith(('Door_MasterBath_South','Master shower upper sliding rail')):
+            if obj.name.startswith(('Door_MasterBath_South','Finished door head MasterBath_South','Master shower upper sliding rail')):
                 obj.hide_render=True
         cam.data.type='ORTHO'
         cam.data.ortho_scale=3.40
+    elif name=='20-whole-home':
+        bpy.data.objects['Render ceiling'].hide_render=True
+        cam.data.type='ORTHO'
+        cam.data.ortho_scale=21.3
     else:
+        bpy.data.objects['Render ceiling'].hide_render=False
         cam.data.lens=lens
     cam.data.clip_start=.05
     cam.rotation_euler=(point(*target)-cam.location).to_track_quat('-Z','Y').to_euler()
@@ -945,6 +1167,7 @@ for name,(location,target,lens) in views.items():
         cam.rotation_euler=(0,0,0)
     scene.camera=cam
     scene.render.resolution_x=1125 if name in ('06-laundry','09-laundry-open','10-utility-store','11-master-bath','13-guest-vanity') else 1800
+    scene.render.resolution_y=1540 if name=='20-whole-home' else 1125
     scene.render.filepath=str(OUT/(name+('-draft' if draft else '')+'.png'))
     bpy.ops.render.render(write_still=True)
 
