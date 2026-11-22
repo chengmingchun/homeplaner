@@ -15,8 +15,6 @@ const sun=new THREE.DirectionalLight('#fffdf5',2.0);sun.position.set(6,15,8);sun
 const fill=new THREE.DirectionalLight('#edf3ff',.55);fill.position.set(-7,9,-6);scene.add(fill);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(45,45),new THREE.ShadowMaterial({opacity:.13}));ground.rotation.x=-Math.PI/2;ground.position.y=-.205;ground.receiveShadow=true;scene.add(ground);
 let cut=false;const vertical=[];
-let projectionScreen;
-const projectionControl=$('projection-screen');
 const wallAttachments=new Set(['Doors','Glazing','Proposed_fixed_glass','KitchenDoorParked',
  'KitchenDoorClosed','StudyDoorParked','StudyDoorClosed']);
 const plan=(x,z,h=0)=>new THREE.Vector3(x-6.425,h,z-7.05);
@@ -28,10 +26,10 @@ const focusAreas={
  north:[4.7,3,2,8,7,8],
  kitchen:[8.1,2.7,3,8,8,8],
  bar:[6.93,4.63,-2.6,5.0,6.5,5.4,1.05],
- bath:[2.02,7.30,3,6,4,5],
+ bath:[1.72,7.30,1.9,6.1,3.9,3.7,.62],
+ wash:[3.34,5.99,2,3.6,-4,3.7,.88],
  utility:[10.05,7.48,-3,5,4,5],
  media:[9.25,10.15,-6,4,2.8,6.9,1.05],
- projection:[7.27,10.84,-5,4.5,3.4,6.8,1.24],
  laundry:[4.08,7.30,6,4,.65,5.8,1.10],
  island:[6.60,6.25,-3.6,8.5,9.6,8.4,.62],
  office:[5.49,2.76,1.9,8.3,6.5,4.8,.80],
@@ -53,12 +51,9 @@ function focus(view){
  camera.lookAt(controls.target);controls.update();
 }
 function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
-const modelPath='./models/island-layout/island-layout.glb?v=straight-desk-1';
+const modelPath='./models/island-layout/island-layout.glb?v=bath-layout-1';
 new GLTFLoader().load(modelPath,gltf=>{
  const model=gltf.scene;scene.add(model);
- projectionScreen=model.getObjectByName('ProjectionScreenDown');
- if(projectionScreen)projectionScreen.visible=false;
- projectionControl.hidden=!projectionScreen||$('view').value!=='projection';
  model.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true;}
   if(o.userData.wall||wallAttachments.has(o.parent?.name))vertical.push({obj:o,scale:o.scale.clone(),position:o.position.clone()});
  });
@@ -80,19 +75,9 @@ new GLTFLoader().load(modelPath,gltf=>{
  setCut();
  $('loading').classList.add('hidden');
 },e=>{if(e.total)$('progress').textContent=`已载入 ${Math.min(100,Math.round(e.loaded/e.total*100))}%`;},e=>{console.error('MODEL_LOAD_FAILED',e);$('loadtitle').textContent='模型暂时没有载入成功';$('progress').classList.add('error');$('progress').textContent='请刷新页面重试。';});
-projectionControl.onclick=()=>{
- projectionScreen.visible=!projectionScreen.visible;
- projectionControl.textContent=projectionScreen.visible?'收起幕布':'放下幕布';
- projectionControl.setAttribute('aria-pressed',String(projectionScreen.visible));
- renderer.shadowMap.needsUpdate=true;
-};
-function selectView(view){
- projectionControl.hidden=!projectionScreen||view!=='projection';
- focus(view);
-}
 $('walls').onclick=()=>{cut=!cut;setCut();};
-$('view').onchange=e=>selectView(e.target.value);
-$('reset').onclick=()=>{$('view').value='home';selectView('home');};
+$('view').onchange=e=>focus(e.target.value);
+$('reset').onclick=()=>{$('view').value='home';home();};
 $('plus').onclick=()=>{camera.zoom=Math.min(6,camera.zoom*1.18);camera.updateProjectionMatrix();controls.update();};$('minus').onclick=()=>{camera.zoom=Math.max(.25,camera.zoom/1.18);camera.updateProjectionMatrix();controls.update();};
 $('info').onclick=()=>{const show=$('notes').hidden;$('notes').hidden=!show;$('info').setAttribute('aria-expanded',String(show));};
 let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);controls.update();if(now-lastFrame>30){renderer.render(scene,camera);lastFrame=now;}}animate();home();

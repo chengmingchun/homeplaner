@@ -111,7 +111,6 @@ open_group=group('KitchenDoorParked')
 closed_group=group('KitchenDoorClosed')
 study_open=group('StudyDoorParked')
 study_closed=group('StudyDoorClosed')
-projection_down=group('ProjectionScreenDown')
 
 
 def reparent(obj,parent):
@@ -172,7 +171,8 @@ prefixes=('Boardgame','MapLand','CardDeck','GameChair','DeskNorth','DeskDrawers'
           'Study oak','Kitchen oak','Dining oak','Top edge study','Top edge kitchen','Top edge wall end',
           'Study low cabinet','Study lower front','Study lower pull','Study upper cabinet','Study overhead',
           'Study open shelf','Study shelf light','Study game box','Study boardgame box',
-          'Cabinet coffee top','Coffee cabinet')
+          'Cabinet coffee top','Coffee cabinet','MasterBathtub','MasterVanity','MasterBasin',
+          'MasterToilet','CommonVanity','CommonBasin')
 for obj in list(bpy.data.objects):
     if obj.name.startswith(prefixes) and not obj.get('wall'):
         bpy.data.objects.remove(obj,do_unlink=True)
@@ -333,15 +333,134 @@ for vertex in bath_floor.data.vertices:
 slab('Dining joinery niche finished floor',[(3.245,6.42),(3.91,6.42),(3.91,8.16),(3.245,8.16)],
      -.018,.036,tile)
 
-for obj in bpy.data.objects:
-    if obj.name.startswith(('MasterVanity','MasterBasin')):
-        obj.location += point(2.61,6.77,0)-point(3.25,6.92,0)
-toilet_old=point(3.16,7.67,0)
-toilet_new=point(2.91,7.62,0)
-toilet_motion=Matrix.Translation(toilet_new) @ Matrix.Rotation(-math.pi/2,4,'Z') @ Matrix.Translation(-toilet_old)
-for obj in bpy.data.objects:
-    if obj.name.startswith('MasterToilet'):
-        obj.matrix_world=toilet_motion @ obj.matrix_world
+# Compact bath and shower share one glass-enclosed wet zone.
+ceramic=material('Warm white sanitary ceramic','EDE8E1',.22)
+bath_tile=material('Warm honed bath porcelain','CCC2B4',.63)
+bath_wall=material('Warm limestone-look wall tile','E0D8CC',.56)
+wet_tile=material('Slip-resistant wet-zone finish','BBB0A0',.72)
+bath_metal=material('Brushed bath nickel','898781',.28)
+bath_metal.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.60
+clear_bath=partition_glass('Clear wet-room partition','E8F0EC',.10,.10)
+mirror=material('Silvered vanity mirror','DCDDD9',.11)
+mirror.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.95
+
+
+def rounded_loop(x1,x2,y1,y2,radius,z):
+    corners=[(x2-radius,y1+radius,-90),(x2-radius,y2-radius,0),
+             (x1+radius,y2-radius,90),(x1+radius,y1+radius,180)]
+    return [point(x+radius*math.cos(math.radians(theta+i*90/8)),
+                  y+radius*math.sin(math.radians(theta+i*90/8)),z)
+            for x,y,theta in corners for i in range(9)]
+
+
+def ceramic_shell(name,rings):
+    loops=[rounded_loop(*values) for values in rings]
+    n=len(loops[0])
+    faces=[tuple(reversed(range(n)))]
+    for ring in range(len(loops)-1):
+        for i in range(n):
+            faces.append((ring*n+i,ring*n+(i+1)%n,(ring+1)*n+(i+1)%n,(ring+1)*n+i))
+    faces.append(tuple(range((len(loops)-1)*n,len(loops)*n)))
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata([vertex for loop in loops for vertex in loop],[],faces)
+    mesh.update()
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    for face in mesh.polygons:
+        face.use_smooth=len(face.vertices)==4
+    return attach(obj,name,ceramic)
+
+
+def basin(name,x1,x2,y1,y2,z):
+    ceramic_shell(name,[(x1+.016,x2-.016,y1+.012,y2-.012,.048,z-.080),
+                         (x1,x2,y1,y2,.058,z),(x1+.024,x2-.024,y1+.025,y2-.025,.044,z),
+                         (x1+.08,x2-.08,y1+.065,y2-.065,.029,z-.065)])
+    cylinder(name+' waste',(x1+x2)/2,(y1+y2)/2,z-.063,.019,.004,bath_metal)
+
+
+def tap(name,x,y,z,reach=.106):
+    cylinder(name+' stem',x,y,z+.057,.016,.114,bath_metal)
+    box(name+' spout',(x-.015,x+.015,y-.012,y+reach,z+.098,z+.115),bath_metal,.006)
+    cylinder(name+' aerator',x,y+reach-.008,z+.090,.011,.017,bath_metal)
+
+
+assign(bath_floor,bath_tile)
+box('Master bath north wall tile',(.241,3.179,6.530,6.541,.019,2.401),bath_wall,0)
+# Open the existing high north recess window through the thin finish layer.
+cut_box(bpy.data.objects['Master bath north wall tile'],(.258,.864,6.524,6.548,1.398,2.171))
+box('Master bath west finish',(.240,.250,6.532,8.063,.020,2.400),bath_wall,0)
+box('Master bath east finish',(3.167,3.180,6.532,8.073,.020,2.400),bath_wall,0)
+box('Wet-zone matte finish',(.25,1.918,6.543,8.064,.018,.023),wet_tile,0)
+box('Wet-zone low water stop',(1.918,1.952,6.543,8.065,.019,.040),bone,.003)
+box('Shower linear drain',(1.174,1.765,6.668,6.716,.023,.026),bath_metal,.003)
+for x in [1.20+i*.058 for i in range(10)]:
+    box('Linear drain slot',(x,x+.034,6.689,6.695,.026,.027),dark,0)
+
+ceramic_shell('Master recessed-bowl bathtub',
+              [(.304,.932,6.617,8.006,.145,.028),(.269,.972,6.578,8.042,.172,.54),
+               (.303,.938,6.613,8.007,.145,.54),(.375,.867,6.706,7.906,.117,.125)])
+cylinder('Bathtub drain',.62,6.91,.129,.024,.007,bath_metal)
+tap('Tub filler',.62,6.598,.548,.118)
+box('Bathtub overflow',(.599,.641,6.650,6.660,.451,.472),bath_metal,.005)
+
+cylinder('Shower riser',1.478,6.575,1.637,.012,.995,bath_metal)
+box('Rain head arm',(1.466,1.49,6.553,6.796,2.113,2.137),bath_metal,.005)
+box('Rain head',(1.341,1.615,6.680,6.934,2.090,2.114),bath_metal,.008)
+for x in [1.37,1.424,1.478,1.532,1.586]:
+    for y in [6.711,6.760,6.809,6.858,6.907]:
+        cylinder('Rain head nozzle',x,y,2.088,.003,.005,dark)
+box('Shower control plate',(1.382,1.576,6.548,6.568,1.086,1.209),bath_metal,.009)
+knob=cylinder('Shower mixer',1.478,6.584,1.154,.029,.035,bath_metal)
+knob.rotation_euler.x=math.pi/2
+
+# The glass leaf parks north of the access opening.
+for name,y1,y2,x in [('Master shower fixed glass',6.546,7.377,1.941),
+                     ('Master shower glass door parked open',6.722,7.392,1.925)]:
+    reparent(box(name,(x-.004,x+.004,y1,y2,.053,2.088),clear_bath,0),glazing_group)
+    for y in [y1,y2-.012]:
+        reparent(box('Master shower glass stile',(x-.008,x+.008,y,y+.012,.047,2.104),bath_metal,.002),glazing_group)
+    reparent(box('Master shower lower glass trim',(x-.008,x+.008,y1,y2,.046,.055),bath_metal,.001),glazing_group)
+reparent(box('Master shower upper sliding rail',(1.905,1.952,6.544,8.052,2.086,2.118),bath_metal,.003),glazing_group)
+reparent(box('Master shower door grip',(1.903,1.943,7.327,7.354,.932,1.111),bath_metal,.004),glazing_group)
+
+# Washbasin at the north end of the dry strip; compact toilet at the southeast.
+master_vanity=box('Master floating vanity',(1.987,3.123,6.549,6.935,.352,.815),pale_oak,0)
+cut_box(master_vanity,(2.136,2.863,6.592,6.958,.745,.838))
+box('Master vanity continuous counter',(1.979,3.136,6.545,6.984,.812,.850),bone,.008)
+cut_box(bpy.data.objects['Master vanity continuous counter'],(2.150,2.850,6.612,6.940,.795,.862))
+basin('Master vanity inset bowl',2.144,2.856,6.603,6.948,.849)
+tap('Master vanity mixer',2.50,6.580,.850)
+box('Master mirror',(2.059,3.072,6.548,6.567,1.039,2.002),mirror,.010)
+box('Master mirror wash bar',(2.054,3.076,6.565,6.581,2.01,2.024),light,.002)
+box('Master wall-hung toilet foot',(2.803,3.133,7.541,7.886,.179,.369),ceramic,.062)
+ceramic_shell('Master compact toilet',
+              [(2.729,3.156,7.539,7.891,.125,.275),(2.644,3.164,7.508,7.922,.164,.433),
+               (2.679,3.089,7.545,7.885,.134,.433),(2.768,3.065,7.595,7.835,.093,.313)])
+box('Master toilet flush plate',(3.152,3.169,7.604,7.810,.939,1.06),bath_metal,.008)
+
+# Move the existing common-bath basin into the adjacent dry alcove.
+box('Guest vanity wall splashback',(2.838,3.784,6.295,6.313,.856,1.272),bath_wall,.003)
+guest_vanity=box('Guest vanity floating cabinet',(2.847,3.752,5.904,6.291,.574,.824),pale_oak,0)
+cut_box(guest_vanity,(2.910,3.359,5.899,6.269,.763,.842))
+box('Guest vanity stone counter',(2.841,3.764,5.864,6.306,.818,.858),bone,.009)
+cut_box(bpy.data.objects['Guest vanity stone counter'],(2.923,3.348,5.923,6.252,.800,.875))
+basin('Guest offset basin',2.918,3.353,5.915,6.260,.857)
+# Use a rear-facing spout because the user stands on the north side.
+cylinder('Guest tap stem',3.131,6.274,.915,.016,.116,bath_metal)
+box('Guest tap spout',(3.115,3.146,6.164,6.283,.957,.975),bath_metal,.008)
+box('Guest vanity mirror',(2.934,3.669,6.279,6.298,1.017,1.966),mirror,.017)
+box('Guest mirror light',(2.947,3.654,6.268,6.288,1.971,1.985),light,.003)
+box('Guest vanity plumbing side bay',(2.858,3.192,6.134,6.282,.259,.574),pale_oak,.008)
+box('Robot charging dock body',(3.302,3.693,6.111,6.279,.023,.326),fabric,.022)
+box('Robot dock open return ramp',(3.297,3.700,5.894,6.131,.019,.052),dark,.009)
+box('Robot dock sensor strip',(3.364,3.628,6.106,6.113,.211,.231),dark,.003)
+cylinder('Robot vacuum body',3.496,5.970,.09,.171,.081,fabric)
+cylinder('Robot vacuum lidar cap',3.496,6.018,.135,.039,.019,dark)
 
 # Both machines open toward dining; the upper wine cabinet has its own shallow carcass.
 box('Dining laundry left gable',(3.31,4.057,6.52,6.554,.02,2.40),ivory)
@@ -586,36 +705,6 @@ for i in range(4):
     x=10.49+i*.507
     box(f'SE north wardrobe front {i+1}',(x,x+.499,9.054,9.077,.087,2.402),ivory,.004)
 
-# Optional ceiling projector with a retractable screen in front of the living TV.
-projector_lens_x=5.53
-screen_x,screen_y=9.16,10.90
-screen_w=2.214
-screen_y1,screen_y2=screen_y-screen_w/2,screen_y+screen_w/2
-screen_bottom,screen_top=.960,.960+screen_w*9/16
-screen_hem=.751
-box('Projector ceiling mount plate',(5.292,5.427,10.827,10.973,2.765,2.798),ivory,.008)
-cylinder('Projector ceiling drop',5.367,10.90,2.567,.027,.397,silver)
-box('Projector compact body',(5.197,5.516,10.697,11.103,2.255,2.369),ivory,.018)
-lens=cylinder('Projector front lens',projector_lens_x,10.90,2.320,.034,.018,dark)
-lens.rotation_euler.y=math.pi/2
-for y in [10.735,10.757,10.779,11.022,11.044,11.066]:
-    box('Projector ventilation face',(5.508,5.52,y,y+.008,2.282,2.339),dark,.002)
-box('Retractable projection screen cassette',(9.105,9.228,screen_y1-.087,screen_y2+.087,2.567,2.668),ivory,.012)
-mask=material('Projection matte black mask','292729',.88)
-surface=material('Projection matte white screen','DEDCD9',.76,.28)
-reparent(box('Projection upper black drop',(screen_x,screen_x+.009,screen_y1-.033,screen_y2+.033,
-                                           screen_top,2.571),mask,.001),projection_down)
-reparent(box('Projection screen border',(screen_x,screen_x+.009,screen_y1-.033,screen_y2+.033,
-                                       screen_hem,screen_top+.008),mask,.001),projection_down)
-reparent(box('Projection screen viewing area',(screen_x-.002,screen_x,screen_y1,screen_y2,
-                                             screen_bottom,screen_top),surface,0),projection_down)
-reparent(box('Projection screen weighted bottom',(screen_x-.012,screen_x+.015,screen_y1-.04,screen_y2+.04,
-                                                  screen_hem-.013,screen_hem+.008),mask,.003),projection_down)
-projection_down['defaultHidden']=True
-for obj in projection_down.children:
-    obj.hide_set(True)
-    obj.hide_render=True
-
 # A cabinet island with an attached lower dining wing.
 island_n,island_s=7.16,8.24
 box('Island full cabinet body',(5.29,6.372,7.21,8.194,.086,.873),walnut,.032)
@@ -682,8 +771,6 @@ scene['doorFrameHeightM']=2.35
 scene['partitionChange']='+420 mm east, conceptual and subject to wall verification'
 scene['surveyed']=False
 scene['westDeskLengthM']=desk_y2-desk_y1
-scene['projectionThrowDistanceM']=screen_x-projector_lens_x
-scene['projectionScreenDiagonalIn']=100
 scene['wrapFinish']='Continuous pale oak facing and aligned stone counters, intact bearing wall'
 scene['islandHeightM']=.925
 scene['diningWingHeightM']=.758
@@ -763,7 +850,9 @@ area('Dining fill',(6.99,6.62,2.73),(6.93,6.6,.6),140,2.75,2.5,warm)
 area('Living fill',(6.55,10.05,2.73),(6.95,10.05,.6),71,2.8,2.15,warm)
 area('Laundry cabinet wash',(4.95,7.05,2.68),(3.75,7.30,.90),75,1.18,1.45,warm)
 area('Utility ceiling fill',(10.04,7.43,2.68),(10.40,7.18,.9),38,.86,1.2,warm)
-area('Master bath ceiling fill',(1.68,7.26,2.69),(1.80,7.04,.65),87,1.4,.93,warm)
+area('Master bath ceiling fill',(1.68,7.30,2.69),(1.56,7.00,.65),104,1.4,.93,warm)
+area('Master bath right-side fill',(2.71,7.31,2.69),(2.60,7.04,.65),70,.95,.75,warm)
+area('Guest washbasin alcove',(3.37,5.41,2.67),(3.33,6.13,.63),57,.65,.70,warm)
 area('Master fill',(2.65,9.7,2.73),(2.03,10.83,.75),86,1.95,1.55,warm)
 box('Island silver pendant blade',(6.15,7.84,7.732,7.775,2.123,2.171),silver,.009)
 box('Island pendant light',(6.20,7.79,7.74,7.767,2.114,2.124),light,.004)
@@ -805,9 +894,10 @@ views={
     '08-tv-hidden-door-open':((5.31,10.85,1.59),(9.34,9.96,1.18),23),
     '09-laundry-open':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
     '10-utility-store':((9.59,7.72,1.51),(10.60,7.45,1.13),16),
-    '11-master-bath':((2.12,8.00,1.45),(1.85,6.85,.90),15),
+    '11-master-bath':((2.82,8.018,1.47),(1.64,6.94,.80),14),
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
-    '13-living-projection':((4.30,12.12,1.86),(8.10,10.70,1.86),17),
+    '13-guest-vanity':((3.465,5.030,1.54),(3.29,6.12,.944),16),
+    '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
 }
 def swing_about(obj, pivot, angle):
     obj.matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(angle,4,'Z') @ Matrix.Translation(-pivot) @ obj.matrix_world
@@ -830,8 +920,6 @@ for name,(location,target,lens) in views.items():
         swing_about(south_pair[1],point(4.067,y4,0),-math.pi/2)
         swing_about(south_pair[0],point(4.067,(y3+y4)/2,0),-math.pi/2)
         south_pair[0].location.y-=(y4-y3)/2-.033
-    for obj in projection_down.children:
-        obj.hide_render=name!='13-living-projection'
     close=name=='04-kitchen-door-closed'
     for parked,closed in [(open_group,closed_group),(study_open,study_closed)]:
         for obj in parked.children:
@@ -841,11 +929,22 @@ for name,(location,target,lens) in views.items():
     bpy.ops.object.camera_add(location=point(*location))
     cam=bpy.context.object
     cam.name=name
-    cam.data.lens=lens
+    if name=='14-master-bath-plan':
+        bpy.data.objects['Render ceiling'].hide_render=True
+        # Reveal the real south doorway and wet-room entrance in plan.
+        for obj in bpy.data.objects:
+            if obj.name.startswith(('Door_MasterBath_South','Master shower upper sliding rail')):
+                obj.hide_render=True
+        cam.data.type='ORTHO'
+        cam.data.ortho_scale=3.40
+    else:
+        cam.data.lens=lens
     cam.data.clip_start=.05
     cam.rotation_euler=(point(*target)-cam.location).to_track_quat('-Z','Y').to_euler()
+    if name=='14-master-bath-plan':
+        cam.rotation_euler=(0,0,0)
     scene.camera=cam
-    scene.render.resolution_x=1125 if name in ('06-laundry','09-laundry-open','10-utility-store','11-master-bath') else 1800
+    scene.render.resolution_x=1125 if name in ('06-laundry','09-laundry-open','10-utility-store','11-master-bath','13-guest-vanity') else 1800
     scene.render.filepath=str(OUT/(name+('-draft' if draft else '')+'.png'))
     bpy.ops.render.render(write_still=True)
 
