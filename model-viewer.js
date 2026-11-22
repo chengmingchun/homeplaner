@@ -28,12 +28,16 @@ const focusAreas={
  bar:[6.93,4.63,-2.6,5.0,6.5,5.4,1.05],
  bath:[1.72,7.30,1.9,6.1,3.9,3.7,.62],
  wash:[3.34,5.99,2,3.6,-4,3.7,.88],
+ commonBath:[1.78,5.50,1.2,7,3.7,3.45,.52],
+ dressing:[1.31,8.49,2.9,5.3,2.1,4.1,.94],
+ entry:[10.07,6.17,-3.7,4.2,-4.4,4.8,1.12],
+ terrace:[7.22,14.02,4.7,6.8,5.3,7.1,.66],
  utility:[10.05,7.48,-3,5,4,5],
  media:[9.25,10.15,-6,4,2.8,6.9,1.05],
  laundry:[4.08,7.30,6,4,.65,5.8,1.10],
  island:[6.60,6.25,-3.6,8.5,9.6,8.4,.62],
  office:[5.49,2.76,1.9,8.3,6.5,4.8,.80],
- master:[2.10,10.30,3.1,7,5.5,5.8,.62]
+ master:[2.10,10.55,1.2,5.9,-2.1,5.8,.85]
 };
 function focus(view){
  if(view==='home'){home();return;}
@@ -51,7 +55,7 @@ function focus(view){
  camera.lookAt(controls.target);controls.update();
 }
 function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
-const modelPath='./models/island-layout/island-layout.glb?v=dusty-blue-1';
+const modelPath='./models/island-layout/island-layout.glb?v=custom-cabinet-1';
 new GLTFLoader().load(modelPath,gltf=>{
  const model=gltf.scene;scene.add(model);
  model.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true;}

@@ -147,6 +147,11 @@ walnut=material('Natural walnut','816349',.44)
 fabric=material('Warm linen upholstery','E0D3C1',.83)
 fog_blue=material('Dusty blue linen','788D9E',.76)
 fog_light=material('Pale dusty blue wool','9AA8B4',.85)
+fog_lacquer=material('Dusty blue matte cabinet lacquer','738798',.44)
+welt=material('Warm upholstery welt','CDC0B2',.79)
+outdoor_metal=material('Outdoor powder-coated aluminum','656762',.43)
+outdoor_canvas=material('Outdoor blue-grey sling fabric','76818A',.76)
+recliner_fabric=material('Lounge taupe woven fabric','A3917D',.81)
 dining_oak=material('Matte finished dining oak','BF9F77',.51)
 soft_white=material('Natural flax curtain','E2D8CB',.87)
 rug_weave=material('Oatmeal wool woven rug','C9B9A5',.91)
@@ -180,10 +185,38 @@ prefixes=('Boardgame','MapLand','CardDeck','GameChair','DeskNorth','DeskDrawers'
           'Study low cabinet','Study lower front','Study lower pull','Study upper cabinet','Study overhead',
           'Study open shelf','Study shelf light','Study game box','Study boardgame box',
           'Cabinet coffee top','Coffee cabinet','MasterBathtub','MasterVanity','MasterBasin',
-          'MasterToilet','CommonVanity','CommonBasin','CloudSeat','CloudBack','CloudArmNorth','CloudChaise','LoosePillow')
+          'MasterToilet','CommonVanity','CommonBasin','CommonToilet','CommonShowerTray','ShowerGlass',
+          'OutdoorChair','TerraceSideTable','EntryConsole','CloudSeat','CloudBack','CloudArmNorth','CloudChaise','LoosePillow')
 for obj in list(bpy.data.objects):
     if obj.name.startswith(prefixes) and not obj.get('wall'):
         bpy.data.objects.remove(obj,do_unlink=True)
+
+# Keep the original south opening in plan and show a raised window in elevation.
+master_window_segment, _, master_window_head = PLAN['glazing']['MasterSouth']
+master_window_x1, master_window_y, master_window_x2, _ = master_window_segment
+master_sill = .65  # Provisional. The source plan does not identify the sill height.
+for obj in list(bpy.data.objects):
+    if obj.name.startswith(('MasterSouth_', 'Wall_MasterSouth_sill', 'Wall_MasterSouth_reveal')):
+        bpy.data.objects.remove(obj,do_unlink=True)
+master_window_wall = wall_box('Wall_MasterSouth_sill',
+                              (master_window_x1,master_window_x2,master_window_y-.12,master_window_y+.12,0,master_sill))
+master_window_wall['sillHeightUnconfirmed']=True
+reparent(box('Master south stone window sill',(master_window_x1,master_window_x2,
+                                              master_window_y-.159,master_window_y+.101,master_sill,master_sill+.028),bone),glazing_group)
+frame_bottom = master_sill+.028
+frame_width = .036
+for z in (frame_bottom,master_window_head-frame_width):
+    reparent(box('Master south window horizontal frame',(master_window_x1,master_window_x2,
+                                                        master_window_y-.040,master_window_y+.021,z,z+frame_width),dark),glazing_group)
+for x in (master_window_x1,(master_window_x1+master_window_x2-frame_width)/2,master_window_x2-frame_width):
+    reparent(box('Master south window stile',(x,x+frame_width,master_window_y-.040,master_window_y+.021,
+                                            frame_bottom,master_window_head),dark),glazing_group)
+master_glass=partition_glass('Master bedroom clear window glazing','C8D6D9',.15,.18)
+master_pane=reparent(box('Master south window pane',(master_window_x1+frame_width,master_window_x2-frame_width,
+                                                      master_window_y-.014,master_window_y-.004,
+                                                      frame_bottom+frame_width,master_window_head-frame_width),master_glass,0),glazing_group)
+master_pane['openingType']='window'
+master_pane['sillHeightUnconfirmed']=True
 
 # This replacement is a design option that requires confirmation of the existing partition.
 old_partition=bpy.data.objects['Wall_NorthBedroomPartition']
@@ -208,7 +241,7 @@ for name in ('GuestBedroomNW','StudyGames'):
 for obj in bpy.data.objects:
     if obj.type!='MESH':
         continue
-    if obj.name.startswith(('EntryConsole','TVConsole','CoffeeTable')):
+    if obj.name.startswith(('TVConsole','CoffeeTable')):
         assign(obj,walnut)
 
 # User-confirmed north window. Clear opening and sill are provisional.
@@ -239,7 +272,7 @@ box('North base recessed plinth',(7.02,8.50,.241,.774,.02,.086),dark)
 box('East base recessed plinth',(8.574,east_wall,.24,3.648,.02,.086),dark)
 box('L east cabinet carcass',(8.545,east_wall,.24,3.655,.087,.879),walnut)
 for x0,x1 in [(7.010,7.628),(7.634,8.275),(8.281,8.513)]:
-    box('Window run slab front',(x0,x1,.814,.835,.088,.855),walnut,.005)
+    box('Window run blue lacquer front',(x0,x1,.814,.835,.088,.855),fog_lacquer,.005)
     box('North handleless reveal',(x0+.004,x1-.004,.835,.841,.846,.876),dark,.002)
 for y0,y1 in [(.847,1.418),(1.425,2.090),(2.097,2.78),(2.787,3.64)]:
     for z0,z1 in [(.089,.426),(.434,.853)]:
@@ -299,7 +332,7 @@ box('Wrap kitchen recessed finger rail',(7.303,7.323,1.166,4.782,.84,.862),dark,
 box('Wrap dining base',(6.461,7.430,4.835,5.084,.086,.875),pale_oak)
 box('Wrap dining recessed plinth',(6.484,7.410,4.838,5.047,.022,.086),dark)
 for x1,x2 in [(6.463,6.944),(6.949,7.429)]:
-    box('Wrap dining flush oak front',(x1,x2,5.080,5.103,.09,.84),pale_oak,.004)
+    box('Wrap dining blue lacquer front',(x1,x2,5.080,5.103,.09,.84),fog_lacquer,.004)
 box('Wrap dining recessed finger rail',(6.465,7.430,5.082,5.102,.84,.862),dark,.002)
 box('Wrap cooking-side plinth corner',(7.256,7.412,4.79,4.87,.022,.086),dark)
 
@@ -434,25 +467,79 @@ for name,y1,y2,x in [('Master shower fixed glass',6.546,7.377,1.941),
 reparent(box('Master shower upper sliding rail',(1.905,1.952,6.544,8.052,2.086,2.118),bath_metal,.003),glazing_group)
 reparent(box('Master shower door grip',(1.903,1.943,7.327,7.354,.932,1.111),bath_metal,.004),glazing_group)
 
-# Washbasin at the north end of the dry strip; compact toilet at the southeast.
-master_vanity=box('Master floating vanity',(1.987,3.123,6.549,6.935,.352,.815),pale_oak,0)
-cut_box(master_vanity,(2.136,2.863,6.592,6.958,.745,.838))
-box('Master vanity continuous counter',(1.979,3.136,6.545,6.984,.812,.850),bone,.008)
-cut_box(bpy.data.objects['Master vanity continuous counter'],(2.150,2.850,6.612,6.940,.795,.862))
-basin('Master vanity inset bowl',2.144,2.856,6.603,6.948,.849)
-tap('Master vanity mixer',2.50,6.580,.850)
-box('Master mirror',(2.059,3.072,6.548,6.567,1.039,2.002),mirror,.010)
-box('Master mirror wash bar',(2.054,3.076,6.565,6.581,2.01,2.024),light,.002)
-box('Master wall-hung toilet foot',(2.803,3.133,7.541,7.886,.179,.369),ceramic,.062)
+# On the dry side, both fixtures use the east service wall.
+master_vanity=box('Master floating vanity',(2.772,3.147,7.224,7.997,.366,.815),pale_oak,0)
+cut_box(master_vanity,(2.785,3.115,7.286,7.879,.745,.84))
+box('Master blue drawer face',(2.745,2.774,7.24,7.978,.386,.781),fog_lacquer,.006)
+box('Master vanity continuous counter',(2.727,3.164,7.21,8.007,.812,.850),bone,.008)
+cut_box(bpy.data.objects['Master vanity continuous counter'],(2.789,3.109,7.293,7.869,.794,.865))
+basin('Master vanity inset bowl',2.783,3.115,7.285,7.877,.849)
+cylinder('Master vanity mixer stem',3.132,7.585,.906,.015,.110,bath_metal)
+box('Master vanity mixer spout',(3.021,3.138,7.571,7.599,.946,.966),bath_metal,.006)
+box('Master mirror',(3.144,3.165,7.262,7.968,1.018,2.00),mirror,.009)
+box('Master mirror wash bar',(3.140,3.152,7.268,7.962,2.010,2.023),light,.002)
+
 ceramic_shell('Master compact toilet',
-              [(2.729,3.156,7.539,7.891,.125,.275),(2.644,3.164,7.508,7.922,.164,.433),
-               (2.679,3.089,7.545,7.885,.134,.433),(2.768,3.065,7.595,7.835,.093,.313)])
-box('Master toilet flush plate',(3.152,3.169,7.604,7.810,.939,1.06),bath_metal,.008)
+              [(2.729,3.156,6.731,7.083,.125,.275),(2.644,3.164,6.701,7.112,.164,.433),
+               (2.679,3.089,6.738,7.075,.134,.433),(2.768,3.065,6.788,7.025,.093,.313)])
+box('Master wall-hung toilet support',(2.803,3.133,6.736,7.078,.179,.369),ceramic,.062)
+box('Master toilet flush plate',(3.152,3.169,6.805,7.003,.939,1.060),bath_metal,.008)
+
+# Keep the opening on the bedroom-side south wall but shift it onto the dry aisle.
+master_entry_x1,master_entry_x2=2.00,2.88
+for obj in list(bpy.data.objects):
+    if obj.name.startswith(('Wall_MasterBathSouthWest','Wall_MasterBathSouthEast','Door_MasterBath_South')):
+        bpy.data.objects.remove(obj,do_unlink=True)
+for name,x1,x2 in [('west',.12,master_entry_x1),('east',master_entry_x2,3.91)]:
+    wall_box('Proposed master bath south '+name+' wall',(x1,x2,8.08,8.24,0,2.8))['structureUnconfirmed']=True
+wall_box('Proposed master bath door head',(master_entry_x1,master_entry_x2,8.08,8.24,2.155,2.8))['structureUnconfirmed']=True
+master_door_parts=[]
+leaf=box('Master bath moved outward door',(2.030,2.847,8.160,8.202,.032,2.121),ivory,.005)
+leaf['door']=True
+leaf['structureUnconfirmed']=True
+master_door_parts.append(leaf)
+for y1,y2 in [(8.139,8.162),(8.201,8.227)]:
+    master_door_parts.append(box('Master bath bronze privacy lever',(2.076,2.182,y1,y2,1.020,1.050),silver,.008))
+for x1,x2 in [(2.000,2.028),(2.850,2.880)]:
+    reparent(box('Master bath lined jamb',(x1,x2,8.092,8.232,.019,2.153),pale_oak,.003),bpy.data.objects['Doors'])
+reparent(box('Master bath lined head',(2.027,2.852,8.092,8.232,2.122,2.154),pale_oak,.003),bpy.data.objects['Doors'])
+box('Master bath low stone transition',(2.023,2.855,8.084,8.231,.018,.026),bone,.003)
+for obj in master_door_parts:
+    reparent(obj,bpy.data.objects['Doors'])
+
+# Refit the existing common-bath room around its original doorway and window.
+assign(bpy.data.objects['Floor_CommonBath'],bath_tile)
+box('Common bathroom wet-zone finish',(.981,1.859,4.827,5.813,.018,.024),wet_tile,0)
+box('Common shower south slim sill',(.981,1.869,5.800,5.831,.023,.044),bone,.003)
+box('Common shower entry slim sill',(1.839,1.866,4.846,5.806,.023,.041),bone,.002)
+box('Common shower drain strip',(1.067,1.743,4.903,4.941,.024,.029),bath_metal,.002)
+for x in [1.086+i*.056 for i in range(12)]:
+    box('Common shower drain slot',(x,x+.026,4.918,4.924,.029,.030),dark,0)
+# Leave the shower entry opposite the bathroom door. The hinged pane parks inward.
+for name,x1,x2,y in [('Common shower fixed south glass',.985,1.858,5.815),
+                     ('Common shower door open inward',1.071,1.852,5.786)]:
+    reparent(box(name,(x1,x2,y-.005,y+.005,.055,2.075),clear_bath,0),glazing_group)
+    for x in [x1,x2-.012]:
+        reparent(box('Common shower narrow glass stile',(x,x+.012,y-.010,y+.010,.047,2.09),bath_metal,.002),glazing_group)
+reparent(box('Common shower upper crossbar',(.982,1.867,5.801,5.828,2.073,2.109),bath_metal,.003),glazing_group)
+reparent(box('Common shower open door handle',(1.084,1.112,5.760,5.807,.955,1.13),bath_metal,.005),glazing_group)
+cylinder('Common shower vertical rail',1.397,4.860,1.642,.011,.924,bath_metal)
+box('Common shower rain arm',(1.382,1.415,4.859,5.076,2.085,2.111),bath_metal,.004)
+box('Common shower rain plate',(1.294,1.504,5.012,5.220,2.066,2.092),bath_metal,.004)
+box('Common shower control',(1.317,1.481,4.839,4.865,1.102,1.208),bath_metal,.008)
+ceramic_shell('Common compact toilet',
+              [(2.137,2.397,5.940,6.279,.123,.275),(2.052,2.484,5.729,6.291,.164,.431),
+               (2.091,2.447,5.766,6.228,.138,.431),(2.144,2.396,5.836,6.171,.105,.31)])
+box('Common wall-hung toilet support',(2.124,2.408,5.993,6.283,.170,.363),ceramic,.043)
+box('Common toilet flush plate',(2.156,2.384,6.289,6.315,.929,1.050),bath_metal,.007)
+box('Common shower towel rail',(1.129,1.716,6.275,6.299,1.758,1.780),bath_metal,.005)
+box('Common dust-blue hanging towel',(1.232,1.586,6.265,6.276,1.375,1.763),fog_light,.006)
 
 # Move the existing common-bath basin into the adjacent dry alcove.
 box('Guest vanity wall splashback',(2.838,3.784,6.295,6.313,.856,1.272),bath_wall,.003)
 guest_vanity=box('Guest vanity floating cabinet',(2.847,3.752,5.904,6.291,.574,.824),pale_oak,0)
 cut_box(guest_vanity,(2.910,3.359,5.899,6.269,.763,.842))
+box('Guest vanity blue front',(2.863,3.737,5.889,5.909,.593,.803),fog_lacquer,.004)
 box('Guest vanity stone counter',(2.841,3.764,5.864,6.306,.818,.858),bone,.009)
 cut_box(bpy.data.objects['Guest vanity stone counter'],(2.923,3.348,5.923,6.252,.800,.875))
 basin('Guest offset basin',2.918,3.353,5.915,6.260,.857)
@@ -498,7 +585,7 @@ for y1,y2 in [(6.557,7.29),(7.294,8.028)]:
     middle=(y1+y2)/2
     pair=[]
     for south,north in [(y1,middle-.002),(middle+.002,y2)]:
-        leaf=box('Dining laundry folding front',(4.055,4.079,south,north,.025,.901),ivory,0)
+        leaf=box('Dining laundry folding front',(4.055,4.079,south,north,.025,.901),fog_lacquer,0)
         leaf['concept']='Folding front. Operating conditions depend on selected appliance instructions.'
         pair.append(leaf)
         for i in range(4):
@@ -675,7 +762,7 @@ for obj in bpy.data.objects:
 # Finish the upper frames of existing hinged doors without changing the openings.
 door_finish=bpy.data.materials['Oak']
 for name,(x1,y1,x2,y2) in PLAN['doors'].items():
-    if name=='GuestSE_West':
+    if name in ('GuestSE_West','MasterBath_South'):
         continue
     if abs(y2-y1)<.001:
         bounds=(min(x1,x2),max(x1,x2),y1-.032,y1+.032,2.137,2.201)
@@ -754,6 +841,26 @@ bedroom_bed('Master west-head bed',.28,10.73,1.8,2.0,1.04,fog_blue)
 box('Master north nightstand',(.25,.69,9.39,9.76,.05,.49),ivory,.032)
 box('Master south nightstand',(.25,.69,11.69,12.09,.05,.49),ivory,.032)
 east_wardrobe('Master east wardrobes',3.207,3.793,9.49,12.30,5)
+# A compact dressing niche keeps the full wardrobe run along the east wall.
+box('Master dressing upper worktop',(.727,1.837,8.271,8.704,.735,.771),dining_oak,.013)
+box('Master dressing shallow suspended carcass',(.750,1.811,8.283,8.662,.605,.735),pale_oak,.007)
+for x1,x2 in [(.754,1.272),(1.278,1.804)]:
+    box('Master dressing blue drawers',(x1,x2,8.657,8.685,.616,.713),fog_lacquer,.004)
+for x1,x2 in [(.749,.776),(1.789,1.811)]:
+    box('Master dressing side support',(x1,x2,8.279,8.680,.024,.735),pale_oak,.004)
+disc=cylinder('Master dressing oval mirror trim',1.277,8.260,1.422,.376,.025,silver)
+disc.rotation_euler.x=math.pi/2
+disc.scale.y=1.15
+disc=cylinder('Master dressing oval mirror',1.277,8.279,1.422,.362,.013,mirror)
+disc.rotation_euler.x=math.pi/2
+disc.scale.y=1.15
+cylinder('Master dressing dish',1.573,8.398,.795,.066,.044,ceramic_blue)
+box('Master dressing small tray',(.861,1.057,8.349,8.491,.771,.789),fog_light,.008)
+box('Master dressing tuck-in stool',(1.073,1.487,8.533,8.913,.355,.411),fabric,.030)
+for x in [1.108,1.452]:
+    for y in [8.559,8.881]:
+        cylinder('Master dressing stool leg',x,y,.191,.015,.343,pale_oak)
+
 bedroom_bed('NW west-head bed',1.002,3.36,1.5,2.0,.78,fog_light)
 box('NW bedside cabinet',(1.01,1.38,2.16,2.51,.05,.48),ivory,.022)
 east_wardrobe('NW east wardrobes',3.683,4.27,1.62,3.94,4)
@@ -788,6 +895,43 @@ box('Island table tray',(6.925,7.265,7.51,7.81,.759,.771),slate,.006)
 for y in [7.587,7.727]:
     cylinder('Island ceramic tumbler',7.074,y,.817,.036,.09,ivory)
 
+def tube_between(name,start,end,radius,mat):
+    a,b=point(*start),point(*end)
+    delta=b-a
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=radius,depth=delta.length,location=(a+b)/2)
+    obj=attach(bpy.context.object,name,mat)
+    obj.rotation_euler=delta.to_track_quat('Z','Y').to_euler()
+    for face in obj.data.polygons:
+        face.use_smooth=len(face.vertices)==4
+    return obj
+
+
+def sewn_welt(name,path,thickness):
+    curve=bpy.data.curves.new(name,'CURVE')
+    curve.dimensions='3D'
+    curve.bevel_depth=thickness
+    curve.bevel_resolution=2
+    loop=curve.splines.new('POLY')
+    loop.points.add(len(path)-1)
+    for knot,xyz in zip(loop.points,path):
+        knot.co=(*point(*xyz),1)
+    loop.use_cyclic_u=True
+    obj=bpy.data.objects.new(name,curve)
+    bpy.context.collection.objects.link(obj)
+    return attach(obj,name,welt)
+
+
+def seat_welt(name,x,y,z,rx,ry,turn=0):
+    coords=[]
+    for index in range(56):
+        a=math.tau*index/56
+        dx=rx*math.copysign(abs(math.cos(a))**.71,math.cos(a))
+        dy=ry*math.copysign(abs(math.sin(a))**.71,math.sin(a))
+        coords.append((x+math.cos(turn)*dx-math.sin(turn)*dy,
+                       y+math.sin(turn)*dx+math.cos(turn)*dy,z))
+    return sewn_welt(name,coords,.0028)
+
+
 # Styling follows the same furniture geometry as the interactive model.
 def curtain(name,x1,x2,y,bottom,top):
     cols=36
@@ -820,8 +964,8 @@ def curtain(name,x1,x2,y,bottom,top):
 for name,x1,x2,y,bottom,top in [
     ('Living left stacked linen',4.61,5.09,12.305,.042,2.709),
     ('Living right stacked linen',8.929,9.406,12.305,.042,2.709),
-    ('Master left stacked linen',.641,1.083,12.301,.044,2.698),
-    ('Master right stacked linen',2.762,3.145,12.301,.044,2.698),
+    ('Master left stacked linen',.641,1.045,12.301,.592,2.490),
+    ('Master right stacked linen',2.916,3.293,12.301,.592,2.490),
     ('Guest north left linen',1.660,1.994,1.603,.844,2.614),
     ('Guest north right linen',3.132,3.500,1.603,.844,2.614),
     ('Guest southeast left linen',10.280,10.624,11.582,.043,2.630),
@@ -834,14 +978,34 @@ box('Living wool rug',(4.542,8.291,9.154,12.213,.020,.033),rug_weave,.011)
 box('Cloud main upholstered base',(4.588,5.541,9.338,11.863,.051,.295),fabric,.090)
 box('Cloud chaise upholstered base',(4.813,6.318,11.237,12.087,.051,.283),fabric,.088)
 for y in [9.852,10.573]:
-    upholstered_cushion('Soft sofa seat',5.126,y,.345,(.431,.382,.108),fabric)
+    upholstered_cushion('Soft sofa seat',5.126,y,.345,(.431,.376,.112),fabric)
+    seat_welt('Sofa sewn seat welt',5.126,y,.342,.430,.375)
 for y in [9.796,10.558,11.577]:
     upholstered_cushion('Soft sofa back',4.735,y,.559,(.214,.408,.291),fabric,-.16)
 upholstered_cushion('Soft sofa chaise mattress',5.487,11.658,.355,(.843,.424,.113),fabric)
+seat_welt('Chaise sewn seat welt',5.487,11.658,.352,.842,.423)
+box('Sofa hidden fabric toe shadow',(4.655,5.498,9.403,11.831,.027,.058),rug_weave,.008)
 upholstered_cushion('Soft sofa north arm',5.003,9.445,.435,(.445,.157,.243),fabric)
 upholstered_cushion('Living fog-blue scatter cushion',5.034,10.478,.585,(.118,.231,.222),fog_blue,-.27,.19)
 upholstered_cushion('Living light blue scatter cushion',5.060,11.717,.529,(.128,.222,.177),fog_light,-.21,-.21)
 upholstered_cushion('Living warm linen cushion',5.013,9.873,.569,(.117,.207,.200),soft_white,-.19,.09)
+# A compact La-Z-Boy-size recliner angles toward the TV at the north end of the seating group.
+recliner_x,recliner_y,recliner_angle=7.52,9.586,math.radians(29)
+recliner_pivot=point(recliner_x,recliner_y,0)
+recliner_rotation=Matrix.Translation(recliner_pivot) @ Matrix.Rotation(-recliner_angle,4,'Z') @ Matrix.Translation(-recliner_pivot)
+recliner_start=set(bpy.data.objects)
+box('Recliner hidden support frame',(7.124,7.916,9.172,10.000,.070,.296),recliner_fabric,.079)
+upholstered_cushion('Recliner full seat',7.588,9.586,.423,(.391,.344,.142),recliner_fabric)
+upholstered_cushion('Recliner lumbar section',7.175,9.586,.661,(.189,.385,.246),recliner_fabric,-.18)
+upholstered_cushion('Recliner pillow headrest',7.125,9.586,.922,(.171,.395,.208),recliner_fabric,-.27)
+for y in [9.188,9.984]:
+    upholstered_cushion('Recliner padded arm',7.513,y,.544,(.421,.115,.126),recliner_fabric)
+upholstered_cushion('Recliner stowed footrest',7.934,9.586,.262,(.091,.353,.135),recliner_fabric,-.04)
+seat_welt('Recliner seat upholstery seam',7.588,9.586,.428,.392,.344)
+box('Recliner side lever',(7.597,7.722,10.082,10.119,.324,.375),dark,.009)
+for obj in set(bpy.data.objects)-recliner_start:
+    obj.matrix_world=recliner_rotation @ obj.matrix_world
+
 box('Living art oak frame',(4.028,4.053,9.887,11.161,1.30,2.027),pale_oak,.009)
 box('Living art warm paper',(4.052,4.056,9.905,11.142,1.319,2.010),paper,.003)
 for y,z,r,color in [(10.23,1.711,.197,fog_blue),(10.579,1.633,.176,fog_light),
@@ -858,14 +1022,20 @@ cylinder('Living low ceramic vessel',6.824,10.765,.399,.062,.114,ceramic_blue)
 box('Media niche timber display books',(9.352,9.451,11.991,12.145,.550,.615),paper,.003)
 cylinder('Media niche short vessel',9.404,9.644,.615,.057,.134,ceramic_blue)
 
-# Entry, kitchen and the bedrooms get the kind of small objects left out on furniture.
-box('Entry oak mirror backing',(9.984,10.566,6.448,6.473,.985,2.126),pale_oak,.018)
-box('Entry mirror face',(10.002,10.55,6.442,6.448,1.005,2.106),mirror,.009)
-box('Entry key tray',(10.027,10.286,6.169,6.346,.792,.811),fog_light,.013)
-cylinder('Entry glazed vase',10.438,6.234,.888,.077,.192,ceramic_blue)
-for x,y in [(10.411,6.210),(10.444,6.245),(10.475,6.232)]:
-    cylinder('Entry foliage stem',x,y,1.058,.004,.241,slate)
-    upholstery('Entry simple foliage',x+.026,y,1.163,(.038,.016,.028),.22,.3,slate)
+# A fitted entry cabinet puts a solid face and an oak drop niche at the front door.
+box('Entry storage body',(9.643,10.630,6.125,6.478,.188,2.401),pale_oak,.008)
+cut_box(bpy.data.objects['Entry storage body'],(9.675,10.599,6.118,6.450,.936,1.368))
+box('Entry oak drop tray shelf',(9.666,10.608,6.093,6.455,.910,.943),pale_oak,.010)
+for x1,x2 in [(9.646,10.132),(10.140,10.627)]:
+    box('Entry blue shoe cabinet doors',(x1,x2,6.103,6.128,.199,.900),fog_lacquer,.005)
+    box('Entry tall blue upper doors',(x1,x2,6.103,6.128,1.379,2.396),fog_lacquer,.005)
+box('Entry recessed shoe plinth',(9.659,10.615,6.269,6.475,.028,.193),dark,.004)
+box('Entry niche concealed diffuser',(9.690,10.589,6.148,6.160,1.360,1.370),light,.003)
+box('Entry key tray',(9.778,10.096,6.180,6.379,.944,.964),fog_light,.013)
+cylinder('Entry glazed vase',10.452,6.258,1.043,.068,.198,ceramic_blue)
+for x,y in [(10.427,6.248),(10.457,6.278),(10.485,6.263)]:
+    cylinder('Entry foliage stem',x,y,1.176,.004,.223,slate)
+    upholstery('Entry simple foliage',x+.026,y,1.254,(.038,.016,.023),.22,.3,slate)
 
 for y,h in [(1.238,.17),(1.421,.205),(1.594,.132)]:
     cylinder('Kitchen stoneware jar',8.999,y,.914+h/2,.054,h,ceramic_blue if y==1.421 else ceramic)
@@ -881,11 +1051,31 @@ for label,x,y,z in [('Master',.467,9.541,.49),('North guest',1.220,2.326,.48),
     cylinder(label+' linen bedside shade',x,y,z+.158,.090,.166,soft_white)
     cylinder(label+' bedside diffuser',x,y,z+.078,.078,.008,light)
 box('Master dressing softly woven rug',(.594,3.153,9.624,11.952,.019,.032),rug_weave,.014)
-box('Master bath folded blue towel',(2.940,3.09,6.698,6.886,.851,.889),fog_light,.013)
+box('Master bath folded blue towel',(2.910,3.092,7.894,7.985,.851,.886),fog_light,.010)
 cylinder('Guest vanity soap ceramic',3.535,6.226,.920,.045,.124,ceramic_blue)
 box('Guest vanity hand towel',(3.416,3.655,5.938,6.128,.861,.897),fog_light,.013)
-for x in [6.84,8.01]:
-    upholstered_cushion('Outdoor dusty blue cushion',x,14.075,.477,(.253,.244,.057),fog_light,.02,0)
+# Compact camping furniture with folding frames and an aluminum slat table.
+for y in [13.940+i*.069 for i in range(9)]:
+    box('Terrace camping table aluminum slat',(6.948,7.948,y,y+.061,.626,.651),outdoor_metal,.006)
+for x in [7.006,7.888]:
+    tube_between('Projected camping table X-leg',(x,13.942,.048),(x,14.552,.611),.017,outdoor_metal)
+    tube_between('Projected camping table X-leg',(x,14.552,.048),(x,13.942,.611),.017,outdoor_metal)
+for y in [13.949,14.544]:
+    tube_between('Camping table lower bar',(7.006,y,.063),(7.887,y,.063),.013,outdoor_metal)
+for cx,facing in [(6.380,1),(8.518,-1)]:
+    front=cx+facing*.304
+    rear=cx-facing*.268
+    back=cx-facing*.329
+    for y in [14.011,14.481]:
+        tube_between('Camping chair folding outer tube',(front,y,.064),(rear,y,.451),.015,outdoor_metal)
+        tube_between('Camping chair rear support',(rear,y,.065),(front,y,.437),.015,outdoor_metal)
+        tube_between('Camping chair angled back tube',(rear,y,.410),(back,y,.913),.013,outdoor_metal)
+        tube_between('Camping chair arm',(back,y,.620),(front,y,.598),.012,outdoor_metal)
+    box('Camping chair blue outdoor seat',(cx-.241,cx+.274,14.022,14.468,.416,.451),outdoor_canvas,.012)
+    # Roll the back fabric slightly toward the chair, preserving the folding silhouette.
+    panel=box('Camping chair blue back sling',(back-.019,back+.019,14.025,14.465,.505,.898),outdoor_canvas,.009)
+    panel.rotation_euler.y=-facing*.123
+
 foliage_random=random.Random(21101)
 for obj in list(bpy.data.objects):
     if obj.name.startswith(('Leaves','CornerPlant')) and obj.type=='MESH':
@@ -933,6 +1123,7 @@ attach(obj,'Pearl porcelain joint grid',grout)
 assert bearing_snapshot==(tuple(wall.location),tuple(tuple(v.co) for v in wall.data.vertices))
 scene['scheme']='Warm Italian palette with dusty blue accents and finished-room views'
 scene['kitchenNorthWindow']='Confirmed by owner; opening width and sill height are provisional'
+scene['masterSouthWindow']='Original plan span; model sill 650 mm and frame division provisional'
 scene['laundryLocation']='Conditional recess at east of master bath; confirm partition and plumbing'
 scene['doorFrameHeightM']=2.35
 scene['partitionChange']='+420 mm east, conceptual and subject to wall verification'
@@ -942,6 +1133,8 @@ scene['wrapFinish']='Continuous pale oak facing and aligned stone counters, inta
 scene['islandHeightM']=.925
 scene['diningWingHeightM']=.758
 scene['bathRecessM']=bath_old_x-bath_new_x
+scene['masterBathSouthDoorShiftM']=master_entry_x1-1.62
+scene['reclinerExtendedReferenceM']=1.65
 scene['studyDoorClearM']=round(5.459-4.542,2)
 scene['kitchenDoorClearM']=round(8.593-7.474,2)
 scene['kitchenParking']='Stack at the dining side of the existing right return, before the entry jamb'
@@ -997,7 +1190,7 @@ def microtexture(mat, frequency, distance):
     links.new(bump.outputs['Normal'],shader.inputs['Normal'])
 
 
-for cloth in [fabric,fog_blue,fog_light,soft_white,rug_weave]:
+for cloth in [fabric,fog_blue,fog_light,soft_white,rug_weave,recliner_fabric,outdoor_canvas]:
     microtexture(cloth,225,.0015)
 for finish in [bone,bath_tile,wet_tile,plaster]:
     microtexture(finish,72,.0008)
@@ -1032,7 +1225,7 @@ warm=(1,.97,.93)
 area('North kitchen daylight',(8.03,-.18,1.611),(8.07,2.8,.82),220,1.78,1.22,day)
 area('North office daylight',(5.39,1.12,1.68),(5.39,3,.75),270,1.8,.96,day)
 area('South daylight',(6.9,12.86,1.78),(6.7,8.6,.9),570,4.1,1.85,day)
-area('Master daylight',(2.01,12.79,1.59),(2.21,10.00,.8),230,2.15,1.6,day)
+area('Master daylight',(2.01,12.79,1.56),(2.21,10.00,.8),230,2.15,1.5,day)
 area('Office ceiling wash',(5.18,3.1,2.70),(5.18,3.3,.64),66,1.1,1.7,warm)
 area('Kitchen ceiling wash',(7.9,2.68,2.73),(7.85,2.65,0),104,1.6,3.0,warm)
 area('Dining fill',(6.99,6.62,2.73),(6.93,6.6,.6),140,2.75,2.5,warm)
@@ -1041,6 +1234,8 @@ area('Laundry cabinet wash',(4.95,7.05,2.68),(3.75,7.30,.90),75,1.18,1.45,warm)
 area('Utility ceiling fill',(10.04,7.43,2.68),(10.40,7.18,.9),38,.86,1.2,warm)
 area('Master bath ceiling fill',(1.68,7.30,2.69),(1.56,7.00,.65),104,1.4,.93,warm)
 area('Master bath right-side fill',(2.71,7.31,2.69),(2.60,7.04,.65),70,.95,.75,warm)
+area('Common bath ceiling fill',(1.82,5.50,2.66),(1.68,5.66,.70),94,1.36,1.10,warm)
+area('Master dressing soft fill',(1.36,9.12,2.64),(1.31,8.39,1.23),54,.86,.73,warm)
 area('Guest washbasin alcove',(3.37,5.41,2.67),(3.33,6.13,.63),57,.65,.70,warm)
 area('Entry wall wash',(10.33,5.57,2.67),(10.23,6.36,1.17),64,.68,.68,warm)
 area('North guest daylight',(2.55,1.153,1.56),(2.40,3.60,.80),140,1.52,1.10,day)
@@ -1098,15 +1293,18 @@ views={
     '08-tv-hidden-door-open':((5.31,10.85,1.59),(9.34,9.96,1.18),23),
     '09-laundry-open':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
     '10-utility-store':((9.59,7.72,1.51),(10.60,7.45,1.13),16),
-    '11-master-bath':((2.82,8.018,1.47),(1.64,6.94,.80),14),
+    '11-master-bath':((2.55,8.03,1.58),(1.75,6.90,.92),15),
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
     '13-guest-vanity':((3.465,5.030,1.54),(3.29,6.12,.944),16),
-    '15-living-room':((6.91,8.77,1.65),(6.92,10.91,1.20),15.5),
+    '15-living-room':((8.80,8.79,1.73),(6.47,10.73,1.02),16),
     '16-north-guest':((3.58,4.51,1.50),(2.03,3.17,1.01),17),
     '17-southeast-guest':((12.48,9.31,1.52),(10.68,10.88,1.02),18),
     '18-south-terrace':((11.61,14.59,1.63),(6.79,13.97,.88),21),
-    '19-entrance':((9.71,4.98,1.54),(10.08,6.29,1.17),17),
+    '19-entrance':((9.77,4.76,1.47),(10.13,6.29,1.28),14),
     '20-whole-home':((13.6,22.5,25.0),(6.40,7.79,.50),20),
+    '21-master-dressing':((3.092,9.275,1.55),(1.39,8.62,1.12),17),
+    '22-common-bath':((2.631,5.125,1.56),(1.63,5.66,.89),15),
+    '23-master-door':((1.45,9.68,1.59),(2.40,8.10,1.09),18),
     '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
 }
 def swing_about(obj, pivot, angle):
@@ -1119,6 +1317,9 @@ for name,(location,target,lens) in views.items():
         continue
     for leaf,matrix in laundry_closed_matrices:
         leaf.matrix_world=matrix
+    if name=='23-master-door':
+        for obj in master_door_parts:
+            swing_about(obj,point(2.841,8.181,0),math.radians(78))
     if name=='08-tv-hidden-door-open':
         swing_about(hidden_leaf,point(9.346,9.312,0),-math.pi/2)
     if name=='09-laundry-open':
@@ -1150,7 +1351,8 @@ for name,(location,target,lens) in views.items():
         bpy.data.objects['Render ceiling'].hide_render=True
         # Reveal the real south doorway and wet-room entrance in plan.
         for obj in bpy.data.objects:
-            if obj.name.startswith(('Door_MasterBath_South','Finished door head MasterBath_South','Master shower upper sliding rail')):
+            if obj.name.startswith(('Master bath moved outward door','Master bath bronze privacy lever','Proposed master bath door head',
+                                     'Master bath lined head','Master shower upper sliding rail')):
                 obj.hide_render=True
         cam.data.type='ORTHO'
         cam.data.ortho_scale=3.40
