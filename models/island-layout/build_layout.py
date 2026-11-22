@@ -111,6 +111,7 @@ open_group=group('KitchenDoorParked')
 closed_group=group('KitchenDoorClosed')
 study_open=group('StudyDoorParked')
 study_closed=group('StudyDoorClosed')
+projection_down=group('ProjectionScreenDown')
 
 
 def reparent(obj,parent):
@@ -417,7 +418,7 @@ hidden_leaf=box('Hidden bedroom flush leaf',(tv_face,9.368,8.502,9.339,.024,2.21
 reparent(hidden_leaf,glazing_group)
 box('Housekeeping wall matching facing',(tv_face,9.349,8.206,8.325,.02,2.425),ivory,.003)
 
-# Aligned west-wall worktop and a low north counter that stays below the sill.
+# All three displays share the straight west-wall desktop.
 screen_mat=bpy.data.materials['Screen']
 desk_y1,desk_y2=1.545,4.262
 box('Office wall-to-wall west desk',(4.381,5.057,desk_y1,desk_y2,.721,.750),pale_oak,.009)
@@ -439,31 +440,45 @@ box('Office mouse',(4.827,4.908,3.107,3.171,.753,.777),silver,.008)
 box('Office PC tower',(4.407,4.657,3.344,3.787,.065,.556),dark,.016)
 box('Office PC mesh face',(4.657,4.664,3.365,3.768,.084,.522),silver,.005)
 
-box('Console north low return desk',(5.057,6.671,1.545,2.150,.721,.750),pale_oak,.006)
-box('Console return east support',(6.632,6.668,1.56,2.136,.032,.721),ivory,.006)
-box('Console return ventilated tray',(5.474,6.416,1.601,1.991,.538,.562),pale_oak,.006)
-box('PS5 main body',(5.609,6.115,1.650,1.886,.583,.652),dark,.009)
-for z in [.568,.652]:
-    box('PS5 light shell',(5.591,6.132,1.642,1.901,z,z+.017),fabric,.009)
-box('Switch dock',(5.288,5.463,1.608,1.679,.750,.813),dark,.011)
-box('Docked Switch',(5.246,5.506,1.623,1.653,.787,.844),screen_mat,.009)
-for x,mat in [(5.243,slate),(5.487,blue)]:
-    box('Switch controller',(x,x+.026,1.623,1.655,.787,.844),mat,.006)
-for x in [5.46,5.65]:
-    box('Gamepad on window desk',(x,x+.137,1.944,2.029,.750,.78),fabric,.015)
-
-# A swivel arm puts the third screen to the east of the window opening.
-console_center=point(6.485,1.943,0)
-console_rotation=Matrix.Rotation(math.radians(24),4,'Z')
+# Leave the north window wall free and keep the console display on a swing arm.
+console_center=point(4.689,1.978,0)
+console_rotation=Matrix.Rotation(math.radians(-14),4,'Z')
 console_transform=Matrix.Translation(console_center) @ console_rotation @ Matrix.Translation(-console_center)
-cylinder('Console swivel mount',6.573,1.901,.867,.022,.23,dark)
-box('Console mount arm',(6.457,6.585,1.881,1.920,.970,1.009),dark,.008)
+cylinder('Console display arm post',4.492,1.969,.862,.019,.224,dark)
+box('Console display articulated arm',(4.486,4.695,1.947,1.983,.967,1.004),dark,.007)
 for name,bounds,mat in [
-    ('Console third screen casing',(6.457,6.505,1.646,2.240,.86,1.207),dark),
-    ('Console third screen display',(6.452,6.457,1.659,2.227,.873,1.191),screen_mat),
+    ('Console third screen casing',(4.668,4.709,1.703,2.253,.880,1.200),dark),
+    ('Console third screen display',(4.709,4.714,1.717,2.239,.895,1.185),screen_mat),
 ]:
-    screen=box(name,bounds,mat,.009)
+    screen=box(name,bounds,mat,.007)
     screen.matrix_world=console_transform @ screen.matrix_world
+
+# Console equipment sits on the open top of the bearing-wall storage run.
+box('PS5 main body',(6.451,6.687,2.571,3.063,.926,.994),dark,.009)
+for z in [.913,.994]:
+    box('PS5 light shell',(6.441,6.698,2.555,3.080,z,z+.016),fabric,.009)
+box('Switch dock',(6.534,6.608,3.16,3.327,.913,.995),dark,.010)
+box('Docked Switch',(6.547,6.581,3.117,3.365,.969,1.064),screen_mat,.007)
+for y,mat in [(3.117,slate),(3.341,blue)]:
+    box('Switch controller',(6.544,6.585,y,y+.026,.968,1.064),mat,.005)
+
+# A low soft lounge in the freed-up north bay faces the console display.
+def upholstery(name,x,y,z,axes,tilt=0,turn=0):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=36,ring_count=20,location=point(x,y,z))
+    obj=attach(bpy.context.object,name,fabric)
+    obj.scale=axes
+    obj.rotation_euler.y=tilt
+    obj.rotation_euler.z=turn
+    for face in obj.data.polygons:
+        face.use_smooth=True
+    return obj
+
+
+upholstery('Potato lounge soft bottom',5.779,2.071,.210,(.431,.417,.190),.03,.13)
+upholstery('Potato lounge deep seat',5.711,2.065,.341,(.345,.337,.168),.06,.15)
+upholstery('Potato lounge reclined back',6.050,2.044,.557,(.158,.405,.292),-.29,.13)
+for y in [1.775,2.365]:
+    upholstery('Potato lounge floppy bolster',5.729,y,.420,(.320,.120,.128),.04,.13)
 
 box('Office chair seat',(5.137,5.597,2.688,3.168,.405,.49),fabric,.034)
 box('Office chair back',(5.526,5.616,2.698,3.163,.49,.925),slate,.034)
@@ -571,6 +586,36 @@ for i in range(4):
     x=10.49+i*.507
     box(f'SE north wardrobe front {i+1}',(x,x+.499,9.054,9.077,.087,2.402),ivory,.004)
 
+# Optional ceiling projector with a retractable screen in front of the living TV.
+projector_lens_x=5.53
+screen_x,screen_y=9.16,10.90
+screen_w=2.214
+screen_y1,screen_y2=screen_y-screen_w/2,screen_y+screen_w/2
+screen_bottom,screen_top=.960,.960+screen_w*9/16
+screen_hem=.751
+box('Projector ceiling mount plate',(5.292,5.427,10.827,10.973,2.765,2.798),ivory,.008)
+cylinder('Projector ceiling drop',5.367,10.90,2.567,.027,.397,silver)
+box('Projector compact body',(5.197,5.516,10.697,11.103,2.255,2.369),ivory,.018)
+lens=cylinder('Projector front lens',projector_lens_x,10.90,2.320,.034,.018,dark)
+lens.rotation_euler.y=math.pi/2
+for y in [10.735,10.757,10.779,11.022,11.044,11.066]:
+    box('Projector ventilation face',(5.508,5.52,y,y+.008,2.282,2.339),dark,.002)
+box('Retractable projection screen cassette',(9.105,9.228,screen_y1-.087,screen_y2+.087,2.567,2.668),ivory,.012)
+mask=material('Projection matte black mask','292729',.88)
+surface=material('Projection matte white screen','DEDCD9',.76,.28)
+reparent(box('Projection upper black drop',(screen_x,screen_x+.009,screen_y1-.033,screen_y2+.033,
+                                           screen_top,2.571),mask,.001),projection_down)
+reparent(box('Projection screen border',(screen_x,screen_x+.009,screen_y1-.033,screen_y2+.033,
+                                       screen_hem,screen_top+.008),mask,.001),projection_down)
+reparent(box('Projection screen viewing area',(screen_x-.002,screen_x,screen_y1,screen_y2,
+                                             screen_bottom,screen_top),surface,0),projection_down)
+reparent(box('Projection screen weighted bottom',(screen_x-.012,screen_x+.015,screen_y1-.04,screen_y2+.04,
+                                                  screen_hem-.013,screen_hem+.008),mask,.003),projection_down)
+projection_down['defaultHidden']=True
+for obj in projection_down.children:
+    obj.hide_set(True)
+    obj.hide_render=True
+
 # A cabinet island with an attached lower dining wing.
 island_n,island_s=7.16,8.24
 box('Island full cabinet body',(5.29,6.372,7.21,8.194,.086,.873),walnut,.032)
@@ -637,6 +682,8 @@ scene['doorFrameHeightM']=2.35
 scene['partitionChange']='+420 mm east, conceptual and subject to wall verification'
 scene['surveyed']=False
 scene['westDeskLengthM']=desk_y2-desk_y1
+scene['projectionThrowDistanceM']=screen_x-projector_lens_x
+scene['projectionScreenDiagonalIn']=100
 scene['wrapFinish']='Continuous pale oak facing and aligned stone counters, intact bearing wall'
 scene['islandHeightM']=.925
 scene['diningWingHeightM']=.758
@@ -749,7 +796,7 @@ scene.render.resolution_y=1125
 scene.render.resolution_percentage=48 if draft else 100
 views={
     '01-island-and-doors':((4.46,10.24,1.65),(6.94,6.34,1.08),22),
-    '02-office':((6.199,4.405,1.65),(5.19,2.13,.96),18),
+    '02-office':((6.20,4.405,1.65),(5.27,2.00,.94),18),
     '03-master-bedroom':((2.96,8.83,1.60),(1.99,10.92,1.15),20),
     '04-kitchen-door-closed':((6.05,8.20,1.60),(6.67,4.62,1.23),26),
     '05-kitchen-north-window':((7.67,4.38,1.62),(8.14,1.08,1.18),20),
@@ -760,6 +807,7 @@ views={
     '10-utility-store':((9.59,7.72,1.51),(10.60,7.45,1.13),16),
     '11-master-bath':((2.12,8.00,1.45),(1.85,6.85,.90),15),
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
+    '13-living-projection':((4.30,12.12,1.86),(8.10,10.70,1.86),17),
 }
 def swing_about(obj, pivot, angle):
     obj.matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(angle,4,'Z') @ Matrix.Translation(-pivot) @ obj.matrix_world
@@ -782,6 +830,8 @@ for name,(location,target,lens) in views.items():
         swing_about(south_pair[1],point(4.067,y4,0),-math.pi/2)
         swing_about(south_pair[0],point(4.067,(y3+y4)/2,0),-math.pi/2)
         south_pair[0].location.y-=(y4-y3)/2-.033
+    for obj in projection_down.children:
+        obj.hide_render=name!='13-living-projection'
     close=name=='04-kitchen-door-closed'
     for parked,closed in [(open_group,closed_group),(study_open,study_closed)]:
         for obj in parked.children:
