@@ -422,6 +422,37 @@ def basin(name,x1,x2,y1,y2,z):
     cylinder(name+' waste',(x1+x2)/2,(y1+y2)/2,z-.063,.019,.004,bath_metal)
 
 
+def use_pivot(obj, pivot):
+    obj.parent=pivot
+    obj.location-=pivot.location
+    return obj
+
+
+def vanity_mirror_cabinet(name,x1,x2,y,bottom,top,front):
+    """Right-hinged wood-faced cabinet with a mirror on the inside of the door."""
+    y_back=y-.022*front
+    y_door=y+.098*front
+    y_inside=y_door-.018*front
+    y_front=y_door+.015*front
+    back1,back2=sorted((y_back,y_back+.024*front))
+    box(name+' cabinet back',(x1,x2,back1,back2,bottom,top),pale_oak,.003)
+    depth1,depth2=sorted((y_back,y_inside))
+    for a,b in ((x1,x1+.021),(x2-.021,x2)):
+        box(name+' cabinet stile',(a,b,depth1,depth2,bottom,top),pale_oak,.003)
+    shelf1,shelf2=sorted((y_back+.022*front,y_door-.033*front))
+    for z in (bottom+.004, (bottom+top)*.50, top-.020):
+        box(name+' shelf',(x1+.020,x2-.020,shelf1,shelf2,z,z+.016),pale_oak,.003)
+    pivot=group(name+' mirror hinge')
+    pivot.location=point(x2-.006,y_door,0)
+    face1,face2=sorted((y_inside,y_front))
+    use_pivot(box(name+' wood cover',(x1+.004,x2-.004,face1,face2,bottom+.004,top-.004),pale_oak,.007),pivot)
+    inside1,inside2=sorted((y_inside,y_inside-.008*front))
+    use_pivot(box(name+' concealed mirror',(x1+.021,x2-.027,inside1,inside2,bottom+.034,top-.034),mirror,.004),pivot)
+    pull1,pull2=sorted((y_front,y_front+.013*front))
+    use_pivot(box(name+' edge pull',(x1+.022,x1+.094,pull1,pull2,bottom+.110,bottom+.120),silver,.003),pivot)
+    return pivot
+
+
 def tap(name,x,y,z,reach=.106):
     cylinder(name+' stem',x,y,z+.057,.016,.114,bath_metal)
     box(name+' spout',(x-.015,x+.015,y-.012,y+reach,z+.098,z+.115),bath_metal,.006)
@@ -546,8 +577,9 @@ basin('Guest offset basin',2.918,3.353,5.915,6.260,.857)
 # Use a rear-facing spout because the user stands on the north side.
 cylinder('Guest tap stem',3.131,6.274,.915,.016,.116,bath_metal)
 box('Guest tap spout',(3.115,3.146,6.164,6.283,.957,.975),bath_metal,.008)
-box('Guest vanity mirror',(2.934,3.669,6.279,6.298,1.017,1.966),mirror,.017)
-box('Guest mirror light',(2.947,3.654,6.268,6.288,1.971,1.985),light,.003)
+box('Guest vanity limestone back panel',(2.849,3.321,6.288,6.309,1.270,1.937),bone,.004)
+guest_mirror_pivot=vanity_mirror_cabinet('Guest side mirror',3.329,3.669,6.288,.984,1.938,-1)
+box('Guest vanity task light',(2.903,3.659,6.228,6.256,1.943,1.957),light,.004)
 box('Guest vanity plumbing side bay',(2.858,3.192,6.134,6.282,.259,.574),pale_oak,.008)
 box('Robot charging dock body',(3.302,3.693,6.111,6.279,.023,.326),fabric,.022)
 box('Robot dock open return ramp',(3.297,3.700,5.894,6.131,.019,.052),dark,.009)
@@ -761,6 +793,16 @@ for obj in bpy.data.objects:
 
 # Finish the upper frames of existing hinged doors without changing the openings.
 door_finish=bpy.data.materials['Oak']
+for obj in list(bpy.data.objects):
+    if obj.name == 'Door_GuestNW_South' or obj.name.startswith('Door_GuestNW_South_handle'):
+        bpy.data.objects.remove(obj,do_unlink=True)
+guest_door_pivot=group('NorthwestGuestDoorHinge',bpy.data.objects['Doors'])
+guest_door_pivot.location=point(3.874,4.647,0)
+guest_door_pivot['openingDirection']='Inward; east hinge, verify on site'
+guest_door_pivot['openAngleDegrees']=-90
+use_pivot(box('Northwest guest inward door leaf',(2.854,3.874,4.625,4.669,.030,2.119),ivory,.006),guest_door_pivot)
+for y1,y2 in ((4.599,4.625),(4.669,4.695)):
+    use_pivot(box('Northwest guest bronze door lever',(2.916,3.025,y1,y2,1.014,1.045),silver,.009),guest_door_pivot)
 for name,(x1,y1,x2,y2) in PLAN['doors'].items():
     if name in ('GuestSE_West','MasterBath_South'):
         continue
@@ -848,12 +890,8 @@ for x1,x2 in [(.754,1.272),(1.278,1.804)]:
     box('Master dressing blue drawers',(x1,x2,8.657,8.685,.616,.713),fog_lacquer,.004)
 for x1,x2 in [(.749,.776),(1.789,1.811)]:
     box('Master dressing side support',(x1,x2,8.279,8.680,.024,.735),pale_oak,.004)
-disc=cylinder('Master dressing oval mirror trim',1.277,8.260,1.422,.376,.025,silver)
-disc.rotation_euler.x=math.pi/2
-disc.scale.y=1.15
-disc=cylinder('Master dressing oval mirror',1.277,8.279,1.422,.362,.013,mirror)
-disc.rotation_euler.x=math.pi/2
-disc.scale.y=1.15
+box('Master dressing limestone back panel',(.729,1.814,8.246,8.270,.771,1.689),bone,.004)
+master_mirror_pivot=vanity_mirror_cabinet('Master dressing side mirror',1.452,1.813,8.257,.996,1.688,1)
 cylinder('Master dressing dish',1.573,8.398,.795,.066,.044,ceramic_blue)
 box('Master dressing small tray',(.861,1.057,8.349,8.491,.771,.789),fog_light,.008)
 box('Master dressing tuck-in stool',(1.073,1.487,8.533,8.913,.355,.411),fabric,.030)
@@ -861,9 +899,9 @@ for x in [1.108,1.452]:
     for y in [8.559,8.881]:
         cylinder('Master dressing stool leg',x,y,.191,.015,.343,pale_oak)
 
-bedroom_bed('NW west-head bed',1.002,3.36,1.5,2.0,.78,fog_light)
-box('NW bedside cabinet',(1.01,1.38,2.16,2.51,.05,.48),ivory,.022)
-east_wardrobe('NW east wardrobes',3.683,4.27,1.62,3.94,4)
+bedroom_bed('NW west-head bed',1.002,3.13,1.5,2.0,.78,fog_light)
+box('NW bedside cabinet',(1.01,1.38,1.93,2.28,.05,.48),ivory,.022)
+east_wardrobe('NW east wardrobes',3.683,4.27,1.62,3.50,4)
 bedroom_bed('SE west-head bed',9.955,10.57,1.5,2.0,.93,fog_light)
 box('SE bedside cabinet',(9.939,10.27,11.39,11.64,.05,.47),ivory,.023)
 # The narrow southeast bedroom uses the north wall for its matching cabinet.
@@ -1045,7 +1083,7 @@ box('Kitchen folded linen',(7.08,7.26,2.905,3.181,.913,.943),soft_white,.010)
 box('Dining shallow place mat',(7.622,7.998,7.795,8.081,.758,.764),soft_white,.012)
 cylinder('Dining matte dish',7.81,7.929,.775,.095,.022,paper)
 
-for label,x,y,z in [('Master',.467,9.541,.49),('North guest',1.220,2.326,.48),
+for label,x,y,z in [('Master',.467,9.541,.49),('North guest',1.220,2.096,.48),
                     ('Southeast guest',10.095,11.510,.47)]:
     cylinder(label+' ceramic lamp base',x,y,z+.046,.059,.092,ceramic_blue)
     cylinder(label+' linen bedside shade',x,y,z+.158,.090,.166,soft_white)
@@ -1305,6 +1343,9 @@ views={
     '21-master-dressing':((3.092,9.275,1.55),(1.39,8.62,1.12),17),
     '22-common-bath':((2.631,5.125,1.56),(1.63,5.66,.89),15),
     '23-master-door':((1.45,9.68,1.59),(2.40,8.10,1.09),18),
+    '24-north-guest-doorway':((3.50,4.04,1.56),(3.36,5.84,1.29),15),
+    '25-master-dressing-open':((.97,9.46,1.56),(1.49,8.51,1.23),17),
+    '26-guest-vanity-open':((3.12,5.14,1.54),(3.25,6.12,1.30),15),
     '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
 }
 def swing_about(obj, pivot, angle):
@@ -1312,11 +1353,17 @@ def swing_about(obj, pivot, angle):
 
 
 laundry_closed_matrices=[(leaf,leaf.matrix_world.copy()) for pair,_,_ in laundry_door_pairs for leaf in pair]
+master_door_closed_matrices=[(part,part.matrix_world.copy()) for part in master_door_parts]
 for name,(location,target,lens) in views.items():
     if (render_only or render_selected) and name not in (render_only or render_selected):
         continue
     for leaf,matrix in laundry_closed_matrices:
         leaf.matrix_world=matrix
+    for part,matrix in master_door_closed_matrices:
+        part.matrix_world=matrix
+    guest_door_pivot.rotation_euler.z=math.radians(-90) if name in ('16-north-guest','24-north-guest-doorway') else 0
+    guest_mirror_pivot.rotation_euler.z=math.radians(-106) if name=='26-guest-vanity-open' else 0
+    master_mirror_pivot.rotation_euler.z=math.radians(92) if name=='25-master-dressing-open' else 0
     if name=='23-master-door':
         for obj in master_door_parts:
             swing_about(obj,point(2.841,8.181,0),math.radians(78))
