@@ -154,6 +154,7 @@ appliance_graphite=material('Appliance graphite steel','45484A',.38)
 appliance_glass=material('Smoked appliance glass','33383D',.22)
 appliance_white=material('Appliance satin mineral white','DBDCD8',.32)
 appliance_trim=material('Appliance titanium trim','777D7D',.32)
+shadow_joint=material('Charcoal wall panel shadow joints','27282A',.54)
 welt=material('Warm upholstery welt','CDC0B2',.79)
 outdoor_metal=material('Outdoor powder-coated aluminum','656762',.43)
 outdoor_canvas=material('Outdoor blue-grey sling fabric','76818A',.76)
@@ -166,6 +167,7 @@ ceramic_blue=material('Glazed grey-blue stoneware','7C90A1',.32)
 tile=material('Polished warm greige porcelain','D8D1C7',.17)
 grout=material('Warm grey joints','AAA08E',.57)
 plaster=bpy.data.materials['Plaster']
+pale_oak=bpy.data.materials['Wrap | pale oak']
 light=material('Cream LED diffuser','F8EEE1',.40,2)
 def partition_glass(name, color, roughness, alpha):
     mat = material(name, color, roughness)
@@ -268,12 +270,12 @@ for x in [window_x1,(window_x1+window_x2)/2,window_x2-.037]:
 reparent(box('Kitchen north glazing',(window_x1+.037,window_x2-.037,.116,.129,
                                      window_sill+.039,window_head-.039),glass,0),glazing_group)
 
-# A continuous L under the window and along the east wall.
+# The east cooking run and north wash run join the shallow west preparation run.
 east_face, east_wall, north_face = 8.514, 9.14, .855
-counter_end=3.297
+counter_end=3.675
 counter = slab('Kitchen L worktop',[(6.996,.23),(east_wall,.23),(east_wall,counter_end),
                                   (east_face,counter_end),(east_face,north_face),(6.996,north_face)],
-               .879,.033,bone)
+               .875,.037,bone)
 cut_box(counter,(7.694,8.248,.336,.718,.857,.944))
 north_base=box('L north cabinet carcass',(7.007,8.52,.238,.812,.087,.879),walnut,0)
 cut_box(north_base,(7.687,8.255,.325,.725,.679,.914))
@@ -292,7 +294,7 @@ box('East limestone splashback',(9.114,9.14,.246,counter_end-.018,.911,1.65),bon
 
 # COLMO's 521 L cross-door product is the size reference for the requested 520 L class.
 fridge_front, fridge_back = 8.516, 9.111
-fridge_y1, fridge_y2 = 3.339, 4.172
+fridge_y1, fridge_y2 = 3.724, 4.557
 fridge_middle=(fridge_y1+fridge_y2)/2
 fridge_z1, fridge_z2 = .019, 1.929
 fridge=box('COLMO 521 L cross-door refrigerator case',
@@ -310,23 +312,29 @@ box('COLMO refrigerator recessed cross pull',
 box('COLMO refrigerator touch panel',
     (fridge_front-.001,fridge_front+.001,fridge_middle+.046,fridge_middle+.099,1.420,1.485),
     appliance_graphite,.002)
-box('Kitchen refrigerator outer end panel',(fridge_front+.071,east_wall,4.203,4.228,.021,2.32),
-    ivory,.003)
+box('Kitchen refrigerator scribed jamb panel',(fridge_front+.006,east_wall,4.590,4.610,.020,2.35),
+    ivory,.002)
+box('Refrigerator north cabinet stile',(fridge_front+.012,east_wall,3.677,3.701,.022,2.35),
+    ivory,.002)
+box('Refrigerator bridge storage carcass',(8.562,east_wall,3.704,4.590,1.980,2.35),ivory,.004)
+for y0,y1 in [(3.710,4.142),(4.147,4.585)]:
+    box('Refrigerator bridge flush door',(8.513,8.563,y0,y1,1.990,2.340),ivory,.004)
 
-# Exposed heater on the east wall beside the north window. The actual flue outlet is unverified.
+# A single stone return screens the heater from dining while its kitchen side stays open.
 heater=box('COLMO 16 L wall-mounted gas water heater',(8.970,9.136,.612,.981,1.545,2.186),
            appliance_graphite,.015)
 heater['referenceModel']='JSQ30-CSE316-HS1'
 heater['installation']='Concept only. Verify wall fixing, combustion ventilation, gas approval and independent outdoor flue.'
+box('Kitchen open heater sightline screen',(8.497,9.136,1.418,1.444,1.535,2.35),bone,.006)
 box('COLMO heater inset control glass',(8.967,8.970,.676,.919,1.618,1.709),appliance_glass,.004)
 for y in [.722,.794,.866]:
     cylinder('Heater lower connection stub',9.063,y,1.509,.012,.072,appliance_trim)
 cylinder('Heater flue outlet collar',9.050,.796,2.215,.043,.058,appliance_trim)
-for y0,y1 in [(1.32,1.72),(1.73,2.18),(2.19,2.77),(2.78,3.29)]:
-    box('East upper cabinet',(8.79,9.14,y0,y1,1.68,2.32),ivory,.006)
-    box('East upper handleless front',(8.77,8.794,y0+.004,y1-.004,1.695,2.319),ivory,.004)
+for y0,y1 in [(1.445,2.095),(2.10,2.778),(2.783,3.232),(3.237,3.676)]:
+    box('East upper cabinet',(8.755,9.14,y0,y1,1.68,2.35),ivory,.005)
+    box('East upper handleless front',(8.735,8.757,y0+.004,y1-.004,1.695,2.340),ivory,.004)
 box('Integrated hood fascia',(8.765,9.115,2.15,2.82,1.642,1.681),dark,.004)
-box('Under-cabinet task light',(8.858,8.875,1.340,3.27,1.670,1.679),light,.002)
+box('Under-cabinet task light',(8.838,8.855,1.460,3.65,1.670,1.679),light,.002)
 box('Induction black glass',(8.606,9.066,2.182,2.762,.913,.924),dark,.008)
 for x in [8.74,8.93]:
     for y in [2.34,2.61]:
@@ -346,33 +354,37 @@ box('Walnut cutting block',(8.61,8.943,1.21,1.625,.913,.929),ivory,.012)
 box('Dark serving bowl base',(7.02,7.265,.365,.600,.915,.960),walnut,.022)
 
 # The bearing wall reads as one piece of pale oak joinery on all three faces.
-pale_oak=bpy.data.materials['Wrap | pale oak']
 wrap_top, wrap_head = .912, 2.35
 box('Wrap study full-height veneer',(6.722,6.749,1.545,4.629,.024,wrap_head),pale_oak,.002)
-box('Wrap kitchen full-height veneer',(6.971,6.999,1.145,4.746,.024,wrap_head),pale_oak,.002)
+box('Wrap kitchen full-height veneer',(6.971,6.999,.855,4.746,.024,wrap_head),pale_oak,.002)
 box('Wrap study doorway return',(6.442,6.749,4.616,4.643,.024,wrap_head),pale_oak,.002)
 box('Wrap dining continuous end veneer',(6.442,7.448,4.809,4.838,.021,wrap_head),pale_oak,.003)
 
 # One continuous slab from the kitchen run to the rounded dining face.
-coffee_outline=[(6.443,4.825),(6.995,4.825),(6.995,1.145),(7.329,1.145),
+coffee_outline=[(6.443,4.825),(6.995,4.825),(6.995,.855),(7.329,.855),
                 (7.329,4.818),(7.447,4.818),(7.447,5.052)]
 for cx,cy,start,stop in [(7.373,5.052,0,90),(6.517,5.052,90,180)]:
     coffee_outline.extend((cx+.074*math.cos(math.radians(start+(stop-start)*i/8)),
                            cy+.074*math.sin(math.radians(start+(stop-start)*i/8))) for i in range(9))
 slab('Wrap kitchen and coffee continuous stone',coffee_outline,.875,.037,bone)['wrapsWallEnd']=True
-box('Wrap kitchen base',(6.997,7.298,1.16,4.792,.086,.875),pale_oak)
-box('Wrap kitchen recessed plinth',(7.001,7.258,1.172,4.795,.022,.086),dark)
+box('Wrap kitchen base',(6.997,7.298,.859,4.792,.086,.875),pale_oak)
+box('Wrap kitchen recessed plinth',(7.001,7.258,.870,4.795,.022,.086),dark)
 for i in range(5):
-    y=1.166+i*.724
-    box('Wrap kitchen flush oak front',(7.298,7.318,y,y+.718,.09,.84),pale_oak,.004)
-box('Wrap kitchen recessed finger rail',(7.303,7.323,1.166,4.782,.84,.862),dark,.002)
-box('Wrap kitchen shallow upper carcass',(6.998,7.280,1.170,3.598,1.736,wrap_head),pale_oak,.005)
-for index in range(4):
-    y=1.177+index*.603
-    box('Wrap kitchen upper flush oak door',(7.280,7.302,y,y+.597,1.751,wrap_head-.009),
-        pale_oak,.004)
-box('Wrap kitchen recessed upper pull',(7.274,7.288,1.193,3.566,1.737,1.752),dark,.002)
-box('Wrap kitchen task light',(7.209,7.224,1.202,3.562,1.731,1.738),light,.002)
+    y=.865+i*.783
+    box('Wrap kitchen flush oak front',(7.298,7.318,y,y+.777,.09,.84),pale_oak,.004)
+box('Wrap kitchen recessed finger rail',(7.303,7.323,.865,4.782,.84,.862),dark,.002)
+
+# Set the wall cabinets back from the west worktop and interrupt them with a lined prep niche.
+box('Kitchen west upper continuous top',(6.997,7.266,1.514,4.663,2.310,wrap_head),ivory,.003)
+for y0,y1 in [(1.514,2.082),(2.087,2.674),(3.503,4.077),(4.082,4.663)]:
+    box('Kitchen west upper storage carcass',(6.997,7.245,y0,y1,1.730,2.31),pale_oak,.004)
+    box('Kitchen west flush warm-gray door',(7.244,7.265,y0+.003,y1-.003,1.748,2.308),ivory,.004)
+for z0,z1 in [(1.730,1.763),(2.273,2.311)]:
+    box('Kitchen west oak niche frame',(6.998,7.266,2.674,3.503,z0,z1),pale_oak,.004)
+box('Kitchen west prep niche back',(6.999,7.027,2.674,3.503,1.763,2.274),sea_salt_inset,.002)
+box('Kitchen west oak niche shelf',(7.027,7.225,2.687,3.492,1.977,1.997),pale_oak,.003)
+box('Kitchen west stone prep splashback',(6.999,7.017,.867,4.650,.913,1.495),bone,.003)
+box('Kitchen west undercabinet task light',(7.208,7.226,1.53,4.64,1.723,1.731),light,.002)
 
 box('Wrap dining base',(6.461,7.430,4.835,5.084,.086,.875),pale_oak)
 box('Wrap dining recessed plinth',(6.484,7.410,4.838,5.047,.022,.086),dark)
@@ -650,8 +662,8 @@ for y in [6.62,6.74,7.5,7.61,7.72]:
     cylinder('Glass stem',3.56,y,1.757,.009,.09,silver)
     cylinder('Glass bowl',3.56,y,1.828,.030,.07,study_glass)
 box('Wine cabinet LED',(3.683,3.697,6.564,8.02,2.356,2.366),light)
-for role,ref,y,back in [('washer','CGU12W-X1',6.980,3.440),
-                        ('dryer','CHA12W-X1',7.604,3.365)]:
+for role,ref,y,back in [('washer','CGU12W-X1',6.907,3.440),
+                        ('dryer','CHA12W-X1',7.677,3.365)]:
     name=f'COLMO {role}'
     body=box(f'{name} body',(back,4.018,y-.298,y+.298,.019,.869),appliance_white,.016)
     body['appearanceReference']=ref
@@ -665,6 +677,10 @@ for role,ref,y,back in [('washer','CGU12W-X1',6.980,3.440),
     box(f'{name} panel indicator',(4.022,4.023,y+.103,y+.185,.793,.799),appliance_trim,.001)
     box(f'{name} service drawer',(4.018,4.021,y-.253,y-.097,.766,.828),appliance_white,.002)
     box(f'{name} service drawer reveal',(4.020,4.022,y-.240,y-.114,.774,.777),appliance_trim,.001)
+box('Laundry central slim drawer carcass',(3.365,4.014,7.222,7.362,.078,.899),pale_oak,.002)
+box('Laundry central recessed plinth',(3.373,3.982,7.227,7.357,.022,.078),dark,.002)
+for z0,z1 in [(.084,.347),(.353,.620),(.626,.891)]:
+    box('Laundry central oak drawer front',(4.013,4.041,7.226,7.358,z0,z1),pale_oak,.003)
 
 # Open-floor utility store with adjustable shelving and a tall bay for luggage.
 for z in [.31,.77,1.22,1.66,2.05]:
@@ -726,6 +742,13 @@ curved_panel=reparent(slab('Rounded entry wall wrap',outer+inner,.019,2.406,ivor
 for face in curved_panel.data.polygons:
     face.use_smooth=abs(face.normal.z)<.1
 reparent(box('Entry bridge wall panel',(curve_x,9.643,entry_face,6.063,.019,2.425),ivory,.002),facade)
+
+# Repeat the real jamb seams across the fixed panels and their heads.
+for y in [6.639,7.120,7.839,8.096,8.501,9.339,9.788,11.668]:
+    bottom=1.970 if y > 9.382 else .026
+    reparent(box('TV wall charcoal vertical reveal',
+                 (tv_face-.002,tv_face+.001,y-.0025,y+.0025,bottom,2.420),
+                 shadow_joint,0),facade)
 
 # All three displays share the straight west-wall desktop.
 screen_mat=bpy.data.materials['Screen']
@@ -1227,7 +1250,7 @@ assert bearing_snapshot==(tuple(wall.location),tuple(tuple(v.co) for v in wall.d
 scene['scheme']='Italian minimalism with a mineral greige base, pale oak and sea-salt blue cabinetry accents'
 scene['kitchenNorthWindow']='Confirmed by owner; opening width and sill height are provisional'
 scene['masterSouthWindow']='Original plan span; model sill 650 mm and frame division provisional'
-scene['laundryLocation']='Two COLMO front-loaders side by side in the conditional dining recess. Confirm layout, plumbing and exact models.'
+scene['laundryLocation']='Two COLMO front-loaders with a center drawer stack. Verify appliance tolerances and plumbing.'
 scene['kitchenAppliances']='COLMO CRBUS521-C3 cross-door size reference and JSQ30-CSE316-HS1 wall-mounted gas heater concept'
 scene['doorFrameHeightM']=2.35
 scene['partitionChange']='+420 mm east, conceptual and subject to wall verification'

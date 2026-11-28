@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ee">
+  <title>装修台账 · 2-21101</title>
+  <link rel="stylesheet" href="site-ui.css?v=ledger-1">
+  <link rel="stylesheet" href="budget.css?v=ledger-1">
+  <script type="module" src="budget.js?v=ledger-1"></script>
+</head>
+<body>
+  <header class="budget-header">
+    <div class="wrap header-inner">
+      <div>
+        <span class="address">2-21101</span>
+        <h1>装修台账</h1>
+      </div>
+      <nav class="site-actions" aria-label="项目页面">
+        <a class="control" href="./">三维模型</a>
+        <a class="control" href="renders.html">效果图</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="overview" aria-label="预算概览">
+      <div class="overview-heading">
+        <h2>预算概览 <small>人民币</small></h2>
+        <button class="control" id="settings" type="button">设置预算</button>
+      </div>
+      <dl class="metrics">
+        <div><dt>控制目标</dt><dd id="target">—</dd></div>
+        <div><dt>预计总额</dt><dd id="forecast">—</dd></div>
+        <div><dt>已付款</dt><dd id="paid">—</dd></div>
+        <div><dt id="variance-label">预算余额</dt><dd id="variance">—</dd></div>
+      </dl>
+      <p class="breakdown">明细预计 <strong id="itemized">—</strong><span aria-hidden="true"> · </span>待拆分预算 <strong id="unallocated">—</strong></p>
+    </section>
+
+    <section class="ledger" aria-labelledby="ledger-heading">
+      <div class="ledger-heading">
+        <div>
+          <h2 id="ledger-heading">开支明细</h2>
+          <p id="save-status" role="status">修改保存在当前浏览器。</p>
+        </div>
+        <div class="site-actions">
+          <button class="control" id="download" type="button">导出 CSV</button>
+          <button class="control control--primary" id="add-item" type="button">＋ 新增开支</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label for="category">开支分类</label>
+        <select class="control" id="category"><option value="">全部分类</option></select>
+        <span id="filter-total"></span>
+      </div>
+      <table aria-label="开支明细">
+        <thead>
+          <tr><th scope="col">开支项目</th><th scope="col">分类</th><th scope="col">预计金额</th><th scope="col">已付金额</th><th scope="col">状态</th><th scope="col"><span class="sr-only">操作</span></th></tr>
+        </thead>
+        <tbody id="items"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden>这个分类还没有开支。</p>
+    </section>
+    <footer class="source">
+      <span>初始金额沿用共享预算中的报价与估算。</span>
+    </footer>
+  </main>
+
+  <dialog id="item-dialog" aria-labelledby="item-title">
+    <form id="item-form">
+      <h2 id="item-title">新增开支</h2>
+      <div class="fields">
+        <label class="wide">项目名<input name="name" required maxlength="90" autocomplete="off" autofocus></label>
+        <label>分类<select name="category" required></select></label>
+        <label>状态<select name="status" required></select></label>
+        <label>预计金额（元）<input name="planned" type="number" min="0" max="99999999" step=".01" inputmode="decimal" placeholder="待询价"></label>
+        <label>已付金额（元）<input name="paid" type="number" min="0" max="99999999" step=".01" inputmode="decimal" placeholder="待录入"></label>
+        <label class="wide">备注<textarea name="note" rows="3" maxlength="400"></textarea></label>
+        <label class="check wide"><input type="checkbox" name="useReserve">从待拆分预算划入</label>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="control danger" id="remove-item" type="button" hidden>删除</button>
+        <button class="control" type="button" data-close>取消</button>
+        <button class="control control--primary" type="submit">保存开支</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <h2 id="settings-title">设置预算</h2>
+      <div class="fields">
+        <label class="wide">控制目标（元）<input name="target" type="number" required min="0" max="99999999" step=".01" inputmode="decimal" autofocus></label>
+        <label class="wide">待拆分预算（元）<input name="unallocated" type="number" required min="0" max="99999999" step=".01" inputmode="decimal" aria-describedby="reserve-hint"></label>
+      </div>
+      <p id="reserve-hint" class="form-hint">待拆分预算计入预计总额，后续可逐项划入开支明细。</p>
+      <div class="dialog-actions">
+        <button class="control" type="button" data-close>取消</button>
+        <button class="control control--primary" type="submit">保存预算</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
