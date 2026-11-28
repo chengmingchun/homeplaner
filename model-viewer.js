@@ -16,18 +16,18 @@ const fill=new THREE.DirectionalLight('#edf3ff',.55);fill.position.set(-7,9,-6);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(45,45),new THREE.ShadowMaterial({opacity:.13}));ground.rotation.x=-Math.PI/2;ground.position.y=-.205;ground.receiveShadow=true;scene.add(ground);
 let cut=false;const vertical=[];
 let northwestDoor;
+let utilityDoor;
 const wallAttachments=new Set(['Doors','Glazing','Proposed_fixed_glass','KitchenDoorParked',
- 'KitchenDoorClosed','StudyDoorParked','StudyDoorClosed']);
+ 'KitchenDoorClosed','StudyDoorParked','StudyDoorClosed','ContinuousWallPanels']);
 const plan=(x,z,h=0)=>new THREE.Vector3(x-6.425,h,z-7.05);
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);viewportAspect=w/h;span=Math.max(fitHeight,fitWidth/viewportAspect);frustum();}
 new ResizeObserver(resize).observe(host);resize();
-function setNorthwestDoor(open){
- if(!northwestDoor)return;
- const angle=open ? THREE.MathUtils.degToRad(northwestDoor.userData.openAngleDegrees) : 0;
- northwestDoor.rotation.y=angle;
+function setRoomDoors(view){
+ if(northwestDoor)northwestDoor.rotation.y=view==='northwest' ? THREE.MathUtils.degToRad(northwestDoor.userData.openAngleDegrees) : 0;
+ if(utilityDoor)utilityDoor.rotation.y=view==='utility' ? THREE.MathUtils.degToRad(utilityDoor.userData.openAngleDegrees) : 0;
  renderer.shadowMap.needsUpdate=true;
 }
-function home(){setNorthwestDoor(false);camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
+function home(){setRoomDoors('home');camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
 const focusAreas={
  living:[6.7,9.8,5,9,9,10],
  north:[4.7,3,2,8,7,8],
@@ -38,10 +38,10 @@ const focusAreas={
  northwest:[3.36,5.98,.07,.37,-1.55,2.55,1.18],
  commonBath:[1.78,5.50,1.2,7,3.7,3.45,.52],
  dressing:[1.31,8.49,2.9,5.3,2.1,4.1,.94],
- entry:[10.07,6.17,-3.7,4.2,-4.4,4.8,1.12],
+ entry:[9.68,6.27,-3.15,3.5,-4.4,4.8,1.12],
  terrace:[7.22,14.02,4.7,6.8,5.3,7.1,.66],
- utility:[10.05,7.48,-3,5,4,5],
- media:[9.25,10.15,-6,4,2.8,6.9,1.05],
+ utility:[9.76,7.47,-3.7,3.35,-.1,4.0,.98],
+ media:[9.22,8.97,-6,3.4,-1.6,8.15,1.16],
  laundry:[4.08,7.30,6,4,.65,5.8,1.10],
  island:[6.60,6.25,-3.6,8.5,9.6,8.4,.62],
  office:[5.49,2.76,1.9,8.3,6.5,4.8,.80],
@@ -49,7 +49,7 @@ const focusAreas={
 };
 function focus(view){
  if(view==='home'){home();return;}
- setNorthwestDoor(view==='northwest');
+ setRoomDoors(view);
  camera.zoom=1;
  if(view==='top'){
   camera.up.set(0,0,-1);fitView(19.5,16);
@@ -64,10 +64,11 @@ function focus(view){
  camera.lookAt(controls.target);controls.update();
 }
 function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
-const modelPath='./models/island-layout/island-layout.glb?v=northwest-mirror-1';
+const modelPath='./models/island-layout/island-layout.glb?v=curved-wall-1';
 new GLTFLoader().load(modelPath,gltf=>{
  const model=gltf.scene;scene.add(model);
  northwestDoor=model.getObjectByName('NorthwestGuestDoorHinge');
+ utilityDoor=model.getObjectByName('UtilityDoorHinge');
  model.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true;}
   if(o.userData.wall||wallAttachments.has(o.parent?.name))vertical.push({obj:o,scale:o.scale.clone(),position:o.position.clone()});
  });

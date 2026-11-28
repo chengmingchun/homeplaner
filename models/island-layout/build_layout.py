@@ -108,6 +108,7 @@ def group(name,parent=None):
 joinery=group('New furnishings')
 structure=group('Proposed structural layout')
 glazing_group=group('Proposed fixed glass')
+facade=group('ContinuousWallPanels')
 open_group=group('KitchenDoorParked')
 closed_group=group('KitchenDoorClosed')
 study_open=group('StudyDoorParked')
@@ -246,6 +247,8 @@ for obj in bpy.data.objects:
 
 # User-confirmed north window. Clear opening and sill are provisional.
 bpy.data.objects.remove(bpy.data.objects['Wall_KitchenNorth'], do_unlink=True)
+# The short return beyond the north facade was an unconfirmed trace.
+bpy.data.objects.remove(bpy.data.objects['Wall_KitchenNorthReturn'], do_unlink=True)
 window_x1, window_x2 = 7.16, 8.98
 window_sill, window_head = .965, 2.23
 wall_box('Kitchen north west jamb',(6.86,window_x1,0,.23,0,2.8))
@@ -498,23 +501,26 @@ for name,y1,y2,x in [('Master shower fixed glass',6.546,7.377,1.941),
 reparent(box('Master shower upper sliding rail',(1.905,1.952,6.544,8.052,2.086,2.118),bath_metal,.003),glazing_group)
 reparent(box('Master shower door grip',(1.903,1.943,7.327,7.354,.932,1.111),bath_metal,.004),glazing_group)
 
-# On the dry side, both fixtures use the east service wall.
-master_vanity=box('Master floating vanity',(2.772,3.147,7.224,7.997,.366,.815),pale_oak,0)
-cut_box(master_vanity,(2.785,3.115,7.286,7.879,.745,.84))
-box('Master blue drawer face',(2.745,2.774,7.24,7.978,.386,.781),fog_lacquer,.006)
-box('Master vanity continuous counter',(2.727,3.164,7.21,8.007,.812,.850),bone,.008)
-cut_box(bpy.data.objects['Master vanity continuous counter'],(2.789,3.109,7.293,7.869,.794,.865))
-basin('Master vanity inset bowl',2.783,3.115,7.285,7.877,.849)
-cylinder('Master vanity mixer stem',3.132,7.585,.906,.015,.110,bath_metal)
-box('Master vanity mixer spout',(3.021,3.138,7.571,7.599,.946,.966),bath_metal,.006)
-box('Master mirror',(3.144,3.165,7.262,7.968,1.018,2.00),mirror,.009)
-box('Master mirror wash bar',(3.140,3.152,7.268,7.962,2.010,2.023),light,.002)
+# Offset the shallow east-side basin from the north-facing service wall.
+master_vanity=box('Master floating vanity',(2.843,3.15,7.488,8.035,.397,.835),pale_oak,0)
+cut_box(master_vanity,(2.858,3.09,7.539,7.985,.754,.851))
+box('Master blue drawer face',(2.820,2.846,7.505,8.021,.416,.800),fog_lacquer,.006)
+master_counter=box('Master vanity compact counter',(2.812,3.166,7.473,8.052,.831,.869),bone,.008)
+cut_box(master_counter,(2.860,3.094,7.547,7.977,.805,.882))
+basin('Master vanity inset bowl',2.854,3.100,7.541,7.983,.865)
+cylinder('Master vanity mixer stem',3.132,7.762,.919,.014,.104,bath_metal)
+box('Master vanity mixer spout',(3.047,3.137,7.751,7.775,.958,.978),bath_metal,.006)
+box('Master mirror',(3.144,3.165,7.511,8.015,1.025,1.97),mirror,.009)
+box('Master mirror wash bar',(3.140,3.152,7.522,8.003,1.982,1.996),light,.002)
 
-ceramic_shell('Master compact toilet',
-              [(2.729,3.156,6.731,7.083,.125,.275),(2.644,3.164,6.701,7.112,.164,.433),
-               (2.679,3.089,6.738,7.075,.134,.433),(2.768,3.065,6.788,7.025,.093,.313)])
-box('Master wall-hung toilet support',(2.803,3.133,6.736,7.078,.179,.369),ceramic,.062)
-box('Master toilet flush plate',(3.152,3.169,6.805,7.003,.939,1.060),bath_metal,.008)
+# Compact close-coupled toilet, with the actual outlet location to be surveyed.
+ceramic_shell('Master south-facing compact toilet',
+              [(2.357,2.625,6.697,7.137,.126,.118),(2.308,2.674,6.663,7.188,.166,.431),
+               (2.341,2.641,6.697,7.153,.153,.431),(2.377,2.605,6.722,7.118,.117,.310)])
+box('Master toilet floor pedestal',(2.373,2.609,6.663,7.064,.026,.334),ceramic,.058)
+box('Master toilet close-coupled tank',(2.294,2.688,6.549,6.695,.403,.826),ceramic,.028)
+box('Master toilet tank lid',(2.292,2.690,6.548,6.697,.818,.841),ceramic,.008)
+cylinder('Master toilet top flush button',2.49,6.626,.842,.023,.009,bath_metal)
 
 # Keep the opening on the bedroom-side south wall but shift it onto the dry aisle.
 master_entry_x1,master_entry_x2=2.00,2.88
@@ -639,8 +645,8 @@ box('Utility cleaning tool rack',(9.565,10.074,8.192,8.208,1.38,1.433),pale_oak)
 for x in [9.63,9.87]:
     cylinder('Utility cleaning handle',x,8.12,.817,.015,1.20,silver)
 
-# The TV niche and flush leaf stay on the living side of the original wall.
-tv_face=9.322
+# Keep the original openings behind one continuous cabinet and wall-panel face.
+tv_face=9.27
 box('TV wall backing',(9.478,9.681,9.379,12.412,.02,2.418),pale_oak)
 box('TV media plinth',(9.365,9.66,9.40,12.385,.022,.087),dark)
 for i in range(4):
@@ -658,9 +664,35 @@ box('TV niche light',(9.453,9.471,9.576,12.19,1.961,1.970),light)
 for y1,y2 in [(8.325,8.500),(9.342,9.38)]:
     box('Hidden bedroom jamb lining',(tv_face,9.805,y1,y2,.02,2.22),ivory)
 box('Hidden bedroom upper panel',(tv_face,9.823,8.323,9.382,2.222,2.425),ivory,.004)
-hidden_leaf=box('Hidden bedroom flush leaf',(tv_face,9.368,8.502,9.339,.024,2.215),ivory,.003)
+hidden_leaf=box('Hidden bedroom flush leaf',(tv_face,tv_face+.046,8.502,9.339,.024,2.215),ivory,.003)
 reparent(hidden_leaf,glazing_group)
-box('Housekeeping wall matching facing',(tv_face,9.349,8.206,8.325,.02,2.425),ivory,.003)
+
+for obj in list(bpy.data.objects):
+    if obj.name.startswith('Door_Housekeeping_West') and not obj.get('wall'):
+        bpy.data.objects.remove(obj,do_unlink=True)
+
+radius=.178
+curve_y=6.188
+curve_x=tv_face+radius
+entry_face=curve_y-radius
+for y1,y2 in ((curve_y,7.118),(7.841,8.325)):
+    reparent(box('Utility flush wall cladding',(tv_face,9.342,y1,y2,.019,2.425),ivory,.002),facade)
+reparent(box('Utility flush header',(tv_face,9.346,7.118,7.841,2.222,2.425),ivory,.002),facade)
+utility_hinge=group('UtilityDoorHinge',bpy.data.objects['Doors'])
+utility_hinge.location=point(tv_face+.039,7.128,0)
+utility_hinge['openAngleDegrees']=90
+use_pivot(box('Utility inward flush wall-panel leaf',(tv_face,tv_face+.041,7.123,7.837,.025,2.215),ivory,.003),utility_hinge)
+use_pivot(box('Utility interior recessed pull',(tv_face+.040,tv_face+.046,7.709,7.793,1.020,1.055),silver,.002),utility_hinge)
+for y1,y2 in ((7.083,7.118),(7.841,7.870)):
+    reparent(box('Utility aligned jamb',(tv_face+.017,9.477,y1,y2,.02,2.222),ivory,.002),facade)
+
+turn_angles=[math.pi+i*math.pi/64 for i in range(33)]
+outer=[(curve_x+radius*math.cos(angle),curve_y+radius*math.sin(angle)) for angle in turn_angles]
+inner=[(curve_x+(radius-.022)*math.cos(angle),curve_y+(radius-.022)*math.sin(angle)) for angle in reversed(turn_angles)]
+curved_panel=reparent(slab('Rounded entry wall wrap',outer+inner,.019,2.406,ivory),facade)
+for face in curved_panel.data.polygons:
+    face.use_smooth=abs(face.normal.z)<.1
+reparent(box('Entry bridge wall panel',(curve_x,9.643,entry_face,6.063,.019,2.425),ivory,.002),facade)
 
 # All three displays share the straight west-wall desktop.
 screen_mat=bpy.data.materials['Screen']
@@ -804,7 +836,7 @@ use_pivot(box('Northwest guest inward door leaf',(2.854,3.874,4.625,4.669,.030,2
 for y1,y2 in ((4.599,4.625),(4.669,4.695)):
     use_pivot(box('Northwest guest bronze door lever',(2.916,3.025,y1,y2,1.014,1.045),silver,.009),guest_door_pivot)
 for name,(x1,y1,x2,y2) in PLAN['doors'].items():
-    if name in ('GuestSE_West','MasterBath_South'):
+    if name in ('GuestSE_West','MasterBath_South','Housekeeping_West'):
         continue
     if abs(y2-y1)<.001:
         bounds=(min(x1,x2),max(x1,x2),y1-.032,y1+.032,2.137,2.201)
@@ -1061,12 +1093,12 @@ box('Media niche timber display books',(9.352,9.451,11.991,12.145,.550,.615),pap
 cylinder('Media niche short vessel',9.404,9.644,.615,.057,.134,ceramic_blue)
 
 # A fitted entry cabinet puts a solid face and an oak drop niche at the front door.
-box('Entry storage body',(9.643,10.630,6.125,6.478,.188,2.401),pale_oak,.008)
-cut_box(bpy.data.objects['Entry storage body'],(9.675,10.599,6.118,6.450,.936,1.368))
-box('Entry oak drop tray shelf',(9.666,10.608,6.093,6.455,.910,.943),pale_oak,.010)
+box('Entry storage body',(9.643,10.630,entry_face+.026,6.478,.188,2.416),pale_oak,.008)
+cut_box(bpy.data.objects['Entry storage body'],(9.675,10.599,entry_face+.017,6.450,.936,1.368))
+box('Entry oak drop tray shelf',(9.666,10.608,entry_face+.003,6.455,.910,.943),pale_oak,.010)
 for x1,x2 in [(9.646,10.132),(10.140,10.627)]:
-    box('Entry blue shoe cabinet doors',(x1,x2,6.103,6.128,.199,.900),fog_lacquer,.005)
-    box('Entry tall blue upper doors',(x1,x2,6.103,6.128,1.379,2.396),fog_lacquer,.005)
+    box('Entry flush shoe doors',(x1,x2,entry_face,entry_face+.028,.199,.906),ivory,.004)
+    box('Entry flush upper doors',(x1,x2,entry_face,entry_face+.028,1.374,2.425),ivory,.004)
 box('Entry recessed shoe plinth',(9.659,10.615,6.269,6.475,.028,.193),dark,.004)
 box('Entry niche concealed diffuser',(9.690,10.589,6.148,6.160,1.360,1.370),light,.003)
 box('Entry key tray',(9.778,10.096,6.180,6.379,.944,.964),fog_light,.013)
@@ -1172,6 +1204,8 @@ scene['islandHeightM']=.925
 scene['diningWingHeightM']=.758
 scene['bathRecessM']=bath_old_x-bath_new_x
 scene['masterBathSouthDoorShiftM']=master_entry_x1-1.62
+scene['masterBathFixtures']='South-facing compact toilet on the north wall, shallow basin offset on east wall; waste outlet unconfirmed'
+scene['entryFacade']='One flush facade including the utility door and the curved entry return'
 scene['reclinerExtendedReferenceM']=1.65
 scene['studyDoorClearM']=round(5.459-4.542,2)
 scene['kitchenDoorClearM']=round(8.593-7.474,2)
@@ -1327,18 +1361,18 @@ views={
     '04-kitchen-door-closed':((6.05,8.20,1.60),(6.67,4.62,1.23),26),
     '05-kitchen-north-window':((7.67,4.38,1.62),(8.14,1.08,1.18),20),
     '06-laundry':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
-    '07-tv-hidden-door':((5.31,10.85,1.59),(9.34,9.96,1.18),23),
+    '07-tv-hidden-door':((5.53,9.54,1.61),(9.27,9.24,1.22),17),
     '08-tv-hidden-door-open':((5.31,10.85,1.59),(9.34,9.96,1.18),23),
     '09-laundry-open':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
     '10-utility-store':((9.59,7.72,1.51),(10.60,7.45,1.13),16),
-    '11-master-bath':((2.55,8.03,1.58),(1.75,6.90,.92),15),
+    '11-master-bath':((2.55,8.03,1.58),(2.03,6.89,.89),14),
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
     '13-guest-vanity':((3.465,5.030,1.54),(3.29,6.12,.944),16),
     '15-living-room':((8.80,8.79,1.73),(6.47,10.73,1.02),16),
     '16-north-guest':((3.58,4.51,1.50),(2.03,3.17,1.01),17),
     '17-southeast-guest':((12.48,9.31,1.52),(10.68,10.88,1.02),18),
     '18-south-terrace':((11.61,14.59,1.63),(6.79,13.97,.88),21),
-    '19-entrance':((9.77,4.76,1.47),(10.13,6.29,1.28),14),
+    '19-entrance':((9.70,4.76,1.47),(9.84,6.14,1.29),13),
     '20-whole-home':((13.6,22.5,25.0),(6.40,7.79,.50),20),
     '21-master-dressing':((3.092,9.275,1.55),(1.39,8.62,1.12),17),
     '22-common-bath':((2.631,5.125,1.56),(1.63,5.66,.89),15),
@@ -1354,6 +1388,7 @@ def swing_about(obj, pivot, angle):
 
 laundry_closed_matrices=[(leaf,leaf.matrix_world.copy()) for pair,_,_ in laundry_door_pairs for leaf in pair]
 master_door_closed_matrices=[(part,part.matrix_world.copy()) for part in master_door_parts]
+hidden_leaf_closed=hidden_leaf.matrix_world.copy()
 for name,(location,target,lens) in views.items():
     if (render_only or render_selected) and name not in (render_only or render_selected):
         continue
@@ -1361,6 +1396,8 @@ for name,(location,target,lens) in views.items():
         leaf.matrix_world=matrix
     for part,matrix in master_door_closed_matrices:
         part.matrix_world=matrix
+    hidden_leaf.matrix_world=hidden_leaf_closed
+    utility_hinge.rotation_euler.z=math.pi/2 if name=='10-utility-store' else 0
     guest_door_pivot.rotation_euler.z=math.radians(-90) if name in ('16-north-guest','24-north-guest-doorway') else 0
     guest_mirror_pivot.rotation_euler.z=math.radians(-106) if name=='26-guest-vanity-open' else 0
     master_mirror_pivot.rotation_euler.z=math.radians(92) if name=='25-master-dressing-open' else 0
@@ -1368,7 +1405,7 @@ for name,(location,target,lens) in views.items():
         for obj in master_door_parts:
             swing_about(obj,point(2.841,8.181,0),math.radians(78))
     if name=='08-tv-hidden-door-open':
-        swing_about(hidden_leaf,point(9.346,9.312,0),-math.pi/2)
+        swing_about(hidden_leaf,point(tv_face+.024,9.312,0),-math.pi/2)
     if name=='09-laundry-open':
         north_pair,y1,y2=laundry_door_pairs[0]
         south_pair,y3,y4=laundry_door_pairs[1]
