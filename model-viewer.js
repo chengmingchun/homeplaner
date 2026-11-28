@@ -27,11 +27,11 @@ function setRoomDoors(view){
  if(utilityDoor)utilityDoor.rotation.y=view==='utility' ? THREE.MathUtils.degToRad(utilityDoor.userData.openAngleDegrees) : 0;
  renderer.shadowMap.needsUpdate=true;
 }
-function home(){setRoomDoors('home');camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
+function home(){setRoomDoors('home');controls.minDistance=2;camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
 const focusAreas={
  living:[6.7,9.8,5,9,9,10],
  north:[4.7,3,2,8,7,8],
- kitchen:[8.1,2.7,3,8,8,8],
+ kitchen:[8.03,2.21,-.33,.68,2,4.24,1.12],
  bar:[6.93,4.63,-2.6,5.0,6.5,5.4,1.05],
  bath:[1.72,7.30,1.9,6.1,3.9,3.7,.62],
  wash:[3.34,5.99,2,3.6,-4,3.7,.88],
@@ -41,8 +41,8 @@ const focusAreas={
  entry:[9.68,6.27,-3.15,3.5,-4.4,4.8,1.12],
  terrace:[7.22,14.02,4.7,6.8,5.3,7.1,.66],
  utility:[9.76,7.47,-3.7,3.35,-.1,4.0,.98],
- media:[9.22,8.97,-6,3.4,-1.6,8.15,1.16],
- laundry:[4.08,7.30,6,4,.65,5.8,1.10],
+ media:[9.22,9.18,-3.38,1.18,-.65,8.15,1.16],
+ laundry:[4.08,7.30,.92,0,0,3.18,1.14],
  island:[6.60,6.25,-3.6,8.5,9.6,8.4,.62],
  office:[5.49,2.76,1.9,8.3,6.5,4.8,.80],
  master:[2.10,10.55,1.2,5.9,-2.1,5.8,.85]
@@ -50,6 +50,7 @@ const focusAreas={
 function focus(view){
  if(view==='home'){home();return;}
  setRoomDoors(view);
+ controls.minDistance=view==='laundry'?.75:2;
  camera.zoom=1;
  if(view==='top'){
   camera.up.set(0,0,-1);fitView(19.5,16);
@@ -64,7 +65,7 @@ function focus(view){
  camera.lookAt(controls.target);controls.update();
 }
 function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
-const modelPath='./models/island-layout/island-layout.glb?v=curved-wall-1';
+const modelPath='./models/island-layout/island-layout.glb?v=sea-salt-1';
 new GLTFLoader().load(modelPath,gltf=>{
  const model=gltf.scene;scene.add(model);
  northwestDoor=model.getObjectByName('NorthwestGuestDoorHinge');

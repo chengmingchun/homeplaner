@@ -138,8 +138,8 @@ def assign(obj,mat):
         obj.data.materials.append(mat)
 
 
-ivory=material('Warm putty lacquer','C2B5A4',.39)
-bone=material('Warm limestone','DAD0C1',.32)
+ivory=material('Warm putty lacquer','C9BFB2',.43)
+bone=material('Warm limestone','DDD5C9',.34)
 blue=material('Muted clay upholstery','A08069',.44)
 slate=material('Soft olive linen','959185',.84)
 silver=material('Burnished bronze','6B5140',.31)
@@ -148,7 +148,12 @@ walnut=material('Natural walnut','816349',.44)
 fabric=material('Warm linen upholstery','E0D3C1',.83)
 fog_blue=material('Dusty blue linen','788D9E',.76)
 fog_light=material('Pale dusty blue wool','9AA8B4',.85)
-fog_lacquer=material('Dusty blue matte cabinet lacquer','738798',.44)
+fog_lacquer=material('Dusty blue matte cabinet lacquer','778A99',.47)
+sea_salt_inset=material('Sea-salt mineral blue niche','9DAAB1',.57)
+appliance_graphite=material('Appliance graphite steel','45484A',.38)
+appliance_glass=material('Smoked appliance glass','33383D',.22)
+appliance_white=material('Appliance satin mineral white','DBDCD8',.32)
+appliance_trim=material('Appliance titanium trim','777D7D',.32)
 welt=material('Warm upholstery welt','CDC0B2',.79)
 outdoor_metal=material('Outdoor powder-coated aluminum','656762',.43)
 outdoor_canvas=material('Outdoor blue-grey sling fabric','76818A',.76)
@@ -158,7 +163,7 @@ soft_white=material('Natural flax curtain','E2D8CB',.87)
 rug_weave=material('Oatmeal wool woven rug','C9B9A5',.91)
 paper=material('Warm art paper','E6DCD0',.86)
 ceramic_blue=material('Glazed grey-blue stoneware','7C90A1',.32)
-tile=material('Polished warm greige porcelain','D7CEC2',.17)
+tile=material('Polished warm greige porcelain','D8D1C7',.17)
 grout=material('Warm grey joints','AAA08E',.57)
 plaster=bpy.data.materials['Plaster']
 light=material('Cream LED diffuser','F8EEE1',.40,2)
@@ -265,33 +270,63 @@ reparent(box('Kitchen north glazing',(window_x1+.037,window_x2-.037,.116,.129,
 
 # A continuous L under the window and along the east wall.
 east_face, east_wall, north_face = 8.514, 9.14, .855
-counter = slab('Kitchen L worktop',[(6.996,.23),(east_wall,.23),(east_wall,3.67),
-                                  (east_face,3.67),(east_face,north_face),(6.996,north_face)],
+counter_end=3.297
+counter = slab('Kitchen L worktop',[(6.996,.23),(east_wall,.23),(east_wall,counter_end),
+                                  (east_face,counter_end),(east_face,north_face),(6.996,north_face)],
                .879,.033,bone)
 cut_box(counter,(7.694,8.248,.336,.718,.857,.944))
 north_base=box('L north cabinet carcass',(7.007,8.52,.238,.812,.087,.879),walnut,0)
 cut_box(north_base,(7.687,8.255,.325,.725,.679,.914))
 box('North base recessed plinth',(7.02,8.50,.241,.774,.02,.086),dark)
-box('East base recessed plinth',(8.574,east_wall,.24,3.648,.02,.086),dark)
-box('L east cabinet carcass',(8.545,east_wall,.24,3.655,.087,.879),walnut)
+box('East base recessed plinth',(8.574,east_wall,.24,counter_end-.020,.02,.086),dark)
+box('L east cabinet carcass',(8.545,east_wall,.24,counter_end-.015,.087,.879),walnut)
 for x0,x1 in [(7.010,7.628),(7.634,8.275),(8.281,8.513)]:
     box('Window run blue lacquer front',(x0,x1,.814,.835,.088,.855),fog_lacquer,.005)
     box('North handleless reveal',(x0+.004,x1-.004,.835,.841,.846,.876),dark,.002)
-for y0,y1 in [(.847,1.418),(1.425,2.090),(2.097,2.78),(2.787,3.64)]:
+for y0,y1 in [(.847,1.418),(1.425,2.090),(2.097,2.78),(2.787,counter_end-.018)]:
     for z0,z1 in [(.089,.426),(.434,.853)]:
         box('East drawer walnut front',(8.522,8.545,y0,y1,z0,z1),walnut,.004)
     box('East dark pull recess',(8.516,8.521,y0+.006,y1-.006,.846,.876),dark,.001)
 box('North low upstand',(6.996,9.14,.230,.246,.91,.95),bone,.003)
-box('East limestone splashback',(9.114,9.14,.246,3.64,.911,1.65),bone,.005)
-box('Kitchen flush refrigerator tower',(8.555,9.14,3.68,4.285,.021,2.28),ivory,.012)
-for z0,z1 in [(.088,.641),(.65,2.245)]:
-    box('Integrated refrigerator door',(8.53,8.558,3.688,4.276,z0,z1),walnut,.007)
-    box('Fridge recessed pull',(8.526,8.534,4.243,4.264,z1-.16,z1-.05),dark,.002)
-for y0,y1 in [(1.05,1.59),(1.60,2.18),(2.19,2.77),(2.78,3.35)]:
+box('East limestone splashback',(9.114,9.14,.246,counter_end-.018,.911,1.65),bone,.005)
+
+# COLMO's 521 L cross-door product is the size reference for the requested 520 L class.
+fridge_front, fridge_back = 8.516, 9.111
+fridge_y1, fridge_y2 = 3.339, 4.172
+fridge_middle=(fridge_y1+fridge_y2)/2
+fridge_z1, fridge_z2 = .019, 1.929
+fridge=box('COLMO 521 L cross-door refrigerator case',
+           (fridge_front+.055,fridge_back,fridge_y1,fridge_y2,fridge_z1,fridge_z2),
+           appliance_graphite,.012)
+fridge['referenceModel']='CRBUS521-C3'
+for zone,z1,z2 in [('freezer',.042,.745),('refrigerator',.764,1.920)]:
+    for side,y1,y2 in [('north',fridge_y1+.004,fridge_middle-.006),
+                       ('south',fridge_middle+.006,fridge_y2-.004)]:
+        box(f'COLMO {zone} {side} glass door',(fridge_front,fridge_front+.057,y1,y2,z1,z2),
+            appliance_glass,.006)
+box('COLMO refrigerator recessed cross pull',
+    (fridge_front+.024,fridge_front+.055,fridge_y1+.010,fridge_y2-.010,.746,.764),
+    appliance_graphite,.002)
+box('COLMO refrigerator touch panel',
+    (fridge_front-.001,fridge_front+.001,fridge_middle+.046,fridge_middle+.099,1.420,1.485),
+    appliance_graphite,.002)
+box('Kitchen refrigerator outer end panel',(fridge_front+.071,east_wall,4.203,4.228,.021,2.32),
+    ivory,.003)
+
+# Exposed heater on the east wall beside the north window. The actual flue outlet is unverified.
+heater=box('COLMO 16 L wall-mounted gas water heater',(8.970,9.136,.612,.981,1.545,2.186),
+           appliance_graphite,.015)
+heater['referenceModel']='JSQ30-CSE316-HS1'
+heater['installation']='Concept only. Verify wall fixing, combustion ventilation, gas approval and independent outdoor flue.'
+box('COLMO heater inset control glass',(8.967,8.970,.676,.919,1.618,1.709),appliance_glass,.004)
+for y in [.722,.794,.866]:
+    cylinder('Heater lower connection stub',9.063,y,1.509,.012,.072,appliance_trim)
+cylinder('Heater flue outlet collar',9.050,.796,2.215,.043,.058,appliance_trim)
+for y0,y1 in [(1.32,1.72),(1.73,2.18),(2.19,2.77),(2.78,3.29)]:
     box('East upper cabinet',(8.79,9.14,y0,y1,1.68,2.32),ivory,.006)
     box('East upper handleless front',(8.77,8.794,y0+.004,y1-.004,1.695,2.319),ivory,.004)
 box('Integrated hood fascia',(8.765,9.115,2.15,2.82,1.642,1.681),dark,.004)
-box('Under-cabinet task light',(8.858,8.875,1.073,3.33,1.670,1.679),light,.002)
+box('Under-cabinet task light',(8.858,8.875,1.340,3.27,1.670,1.679),light,.002)
 box('Induction black glass',(8.606,9.066,2.182,2.762,.913,.924),dark,.008)
 for x in [8.74,8.93]:
     for y in [2.34,2.61]:
@@ -331,6 +366,13 @@ for i in range(5):
     y=1.166+i*.724
     box('Wrap kitchen flush oak front',(7.298,7.318,y,y+.718,.09,.84),pale_oak,.004)
 box('Wrap kitchen recessed finger rail',(7.303,7.323,1.166,4.782,.84,.862),dark,.002)
+box('Wrap kitchen shallow upper carcass',(6.998,7.280,1.170,3.598,1.736,wrap_head),pale_oak,.005)
+for index in range(4):
+    y=1.177+index*.603
+    box('Wrap kitchen upper flush oak door',(7.280,7.302,y,y+.597,1.751,wrap_head-.009),
+        pale_oak,.004)
+box('Wrap kitchen recessed upper pull',(7.274,7.288,1.193,3.566,1.737,1.752),dark,.002)
+box('Wrap kitchen task light',(7.209,7.224,1.202,3.562,1.731,1.738),light,.002)
 
 box('Wrap dining base',(6.461,7.430,4.835,5.084,.086,.875),pale_oak)
 box('Wrap dining recessed plinth',(6.484,7.410,4.838,5.047,.022,.086),dark)
@@ -593,11 +635,11 @@ box('Robot dock sensor strip',(3.364,3.628,6.106,6.113,.211,.231),dark,.003)
 cylinder('Robot vacuum body',3.496,5.970,.09,.171,.081,fabric)
 cylinder('Robot vacuum lidar cap',3.496,6.018,.135,.039,.019,dark)
 
-# Both machines open toward dining; the upper wine cabinet has its own shallow carcass.
+# Keep the controls and doors accessible from dining under an independent counter.
 box('Dining laundry left gable',(3.31,4.057,6.52,6.554,.02,2.40),ivory)
 box('Dining laundry right gable',(3.31,4.057,8.031,8.070,.02,2.40),ivory)
 box('Dining laundry limestone counter',(3.31,4.073,6.52,8.07,.903,.94),bone,.008)
-box('Wine cabinet painted back',(3.316,3.345,6.556,8.03,1.36,2.40),walnut)
+box('Wine cabinet sea-salt blue back',(3.316,3.345,6.556,8.03,1.36,2.40),sea_salt_inset)
 for z in [1.366,1.685,2.009,2.371]:
     box('Wine cabinet warm wood shelf',(3.339,3.707,6.555,8.032,z,z+.026),pale_oak)
 box('Wine cabinet center partition',(3.344,3.705,7.28,7.304,1.39,2.372),pale_oak)
@@ -608,31 +650,21 @@ for y in [6.62,6.74,7.5,7.61,7.72]:
     cylinder('Glass stem',3.56,y,1.757,.009,.09,silver)
     cylinder('Glass bowl',3.56,y,1.828,.030,.07,study_glass)
 box('Wine cabinet LED',(3.683,3.697,6.564,8.02,2.356,2.366),light)
-for y in [6.934,7.665]:
-    box('Laundry appliance body',(3.376,3.981,y-.296,y+.296,.03,.874),fabric,.022)
-    drum=cylinder('Laundry appliance door',3.986,y,.443,.225,.043,dark)
-    drum.rotation_euler.y=math.pi/2
-    lens=cylinder('Laundry appliance porthole',4.010,y,.443,.174,.010,bpy.data.materials['Screen'])
-    lens.rotation_euler.y=math.pi/2
-    box('Laundry appliance controls',(3.982,3.996,y-.235,y+.235,.753,.832),silver,.006)
-    knob=cylinder('Laundry control knob',4.004,y,.791,.028,.017,ivory)
-    knob.rotation_euler.y=math.pi/2
-
-laundry_door_pairs=[]
-for y1,y2 in [(6.557,7.29),(7.294,8.028)]:
-    middle=(y1+y2)/2
-    pair=[]
-    for south,north in [(y1,middle-.002),(middle+.002,y2)]:
-        leaf=box('Dining laundry folding front',(4.055,4.079,south,north,.025,.901),fog_lacquer,0)
-        leaf['concept']='Folding front. Operating conditions depend on selected appliance instructions.'
-        pair.append(leaf)
-        for i in range(4):
-            y=south+.052+i*.073
-            cut_box(leaf,(4.049,4.088,y,y+.042,.09,.108))
-        edge=leaf.modifiers.new('Soft panel edges','BEVEL')
-        edge.width=.002
-        edge.segments=2
-    laundry_door_pairs.append((pair,y1,y2))
+for role,ref,y,back in [('washer','CGU12W-X1',6.980,3.440),
+                        ('dryer','CHA12W-X1',7.604,3.365)]:
+    name=f'COLMO {role}'
+    body=box(f'{name} body',(back,4.018,y-.298,y+.298,.019,.869),appliance_white,.016)
+    body['appearanceReference']=ref
+    body['dimensions']='Planning envelope. Verify model, hoses and service clearances before sizing cabinets.'
+    for label,x,radius,depth,mat in [('door surround',4.022,.226,.012,appliance_trim),
+                                     ('black door fascia',4.031,.213,.014,appliance_graphite),
+                                     ('recessed porthole',4.039,.168,.006,appliance_glass)]:
+        drum=cylinder(f'{name} {label}',x,y,.449,radius,depth,mat)
+        drum.rotation_euler.y=math.pi/2
+    box(f'{name} touch panel',(4.018,4.022,y-.073,y+.251,.765,.832),appliance_glass,.003)
+    box(f'{name} panel indicator',(4.022,4.023,y+.103,y+.185,.793,.799),appliance_trim,.001)
+    box(f'{name} service drawer',(4.018,4.021,y-.253,y-.097,.766,.828),appliance_white,.002)
+    box(f'{name} service drawer reveal',(4.020,4.022,y-.240,y-.114,.774,.777),appliance_trim,.001)
 
 # Open-floor utility store with adjustable shelving and a tall bay for luggage.
 for z in [.31,.77,1.22,1.66,2.05]:
@@ -651,11 +683,12 @@ box('TV wall backing',(9.478,9.681,9.379,12.412,.02,2.418),pale_oak)
 box('TV media plinth',(9.365,9.66,9.40,12.385,.022,.087),dark)
 for i in range(4):
     y=9.395+i*.748
-    box('TV low push-to-open front',(tv_face,9.499,y,y+.742,.088,.513),ivory,.004)
+    box('TV dusty blue low push-to-open front',(tv_face,9.499,y,y+.742,.088,.513),fog_lacquer,.004)
 box('TV floating limestone ledge',(tv_face,9.687,9.389,12.401,.513,.548),bone,.006)
 box('TV top aligned cabinets',(tv_face,9.684,9.385,12.405,1.97,2.425),ivory,.005)
 for y1,y2 in [(9.385,9.496),(12.277,12.405)]:
     box('TV niche side panel',(tv_face,9.498,y1,y2,.548,1.97),ivory,.004)
+box('TV sea-salt blue niche accent',(9.472,9.478,11.985,12.277,.548,1.97),sea_salt_inset,.002)
 box('TV recessed display',(9.412,9.475,9.971,11.829,.795,1.865),dark,.021)
 box('TV glass',(9.404,9.413,9.994,11.806,.814,1.847),bpy.data.materials['Screen'],.016)
 box('TV niche light',(9.453,9.471,9.576,12.19,1.961,1.970),light)
@@ -1191,10 +1224,11 @@ bpy.context.collection.objects.link(obj)
 attach(obj,'Pearl porcelain joint grid',grout)
 
 assert bearing_snapshot==(tuple(wall.location),tuple(tuple(v.co) for v in wall.data.vertices))
-scene['scheme']='Warm Italian palette with dusty blue accents and finished-room views'
+scene['scheme']='Italian minimalism with a mineral greige base, pale oak and sea-salt blue cabinetry accents'
 scene['kitchenNorthWindow']='Confirmed by owner; opening width and sill height are provisional'
 scene['masterSouthWindow']='Original plan span; model sill 650 mm and frame division provisional'
-scene['laundryLocation']='Conditional recess at east of master bath; confirm partition and plumbing'
+scene['laundryLocation']='Two COLMO front-loaders side by side in the conditional dining recess. Confirm layout, plumbing and exact models.'
+scene['kitchenAppliances']='COLMO CRBUS521-C3 cross-door size reference and JSQ30-CSE316-HS1 wall-mounted gas heater concept'
 scene['doorFrameHeightM']=2.35
 scene['partitionChange']='+420 mm east, conceptual and subject to wall verification'
 scene['surveyed']=False
@@ -1359,11 +1393,11 @@ views={
     '02-office':((6.20,4.405,1.65),(5.27,2.00,.94),18),
     '03-master-bedroom':((2.96,8.83,1.60),(1.99,10.92,1.15),20),
     '04-kitchen-door-closed':((6.05,8.20,1.60),(6.67,4.62,1.23),26),
-    '05-kitchen-north-window':((7.67,4.38,1.62),(8.14,1.08,1.18),20),
+    '05-kitchen-north-window':((7.38,2.71,1.63),(8.37,.44,1.42),17),
     '06-laundry':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
     '07-tv-hidden-door':((5.53,9.54,1.61),(9.27,9.24,1.22),17),
     '08-tv-hidden-door-open':((5.31,10.85,1.59),(9.34,9.96,1.18),23),
-    '09-laundry-open':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
+    '09-laundry-detail':((5.49,7.87,1.13),(4.01,7.29,.55),19),
     '10-utility-store':((9.59,7.72,1.51),(10.60,7.45,1.13),16),
     '11-master-bath':((2.55,8.03,1.58),(2.03,6.89,.89),14),
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
@@ -1381,19 +1415,17 @@ views={
     '25-master-dressing-open':((.97,9.46,1.56),(1.49,8.51,1.23),17),
     '26-guest-vanity-open':((3.12,5.14,1.54),(3.25,6.12,1.30),15),
     '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
+    '27-kitchen-appliances':((7.96,5.25,1.55),(8.04,2.42,1.26),14),
 }
 def swing_about(obj, pivot, angle):
     obj.matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(angle,4,'Z') @ Matrix.Translation(-pivot) @ obj.matrix_world
 
 
-laundry_closed_matrices=[(leaf,leaf.matrix_world.copy()) for pair,_,_ in laundry_door_pairs for leaf in pair]
 master_door_closed_matrices=[(part,part.matrix_world.copy()) for part in master_door_parts]
 hidden_leaf_closed=hidden_leaf.matrix_world.copy()
 for name,(location,target,lens) in views.items():
     if (render_only or render_selected) and name not in (render_only or render_selected):
         continue
-    for leaf,matrix in laundry_closed_matrices:
-        leaf.matrix_world=matrix
     for part,matrix in master_door_closed_matrices:
         part.matrix_world=matrix
     hidden_leaf.matrix_world=hidden_leaf_closed
@@ -1406,15 +1438,6 @@ for name,(location,target,lens) in views.items():
             swing_about(obj,point(2.841,8.181,0),math.radians(78))
     if name=='08-tv-hidden-door-open':
         swing_about(hidden_leaf,point(tv_face+.024,9.312,0),-math.pi/2)
-    if name=='09-laundry-open':
-        north_pair,y1,y2=laundry_door_pairs[0]
-        south_pair,y3,y4=laundry_door_pairs[1]
-        swing_about(north_pair[0],point(4.067,y1,0),math.pi/2)
-        swing_about(north_pair[1],point(4.067,(y1+y2)/2,0),math.pi/2)
-        north_pair[1].location.y+=(y2-y1)/2-.033
-        swing_about(south_pair[1],point(4.067,y4,0),-math.pi/2)
-        swing_about(south_pair[0],point(4.067,(y3+y4)/2,0),-math.pi/2)
-        south_pair[0].location.y-=(y4-y3)/2-.033
     outside_view=name in ('18-south-terrace','20-whole-home')
     bpy.data.objects['South daylight'].data.energy=0 if outside_view else 570
     bpy.data.objects['Master daylight'].data.energy=0 if outside_view else 230
@@ -1452,7 +1475,7 @@ for name,(location,target,lens) in views.items():
     if name=='14-master-bath-plan':
         cam.rotation_euler=(0,0,0)
     scene.camera=cam
-    scene.render.resolution_x=1125 if name in ('06-laundry','09-laundry-open','10-utility-store','11-master-bath','13-guest-vanity') else 1800
+    scene.render.resolution_x=1125 if name in ('06-laundry','09-laundry-detail','10-utility-store','11-master-bath','13-guest-vanity') else 1800
     scene.render.resolution_y=1540 if name=='20-whole-home' else 1125
     scene.render.filepath=str(OUT/(name+('-draft' if draft else '')+'.png'))
     bpy.ops.render.render(write_still=True)
