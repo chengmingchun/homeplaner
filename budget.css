@@ -36,7 +36,7 @@ dd { margin-top: 6px; font-size: clamp(16px, 2.25vw, 30px); font-weight: 720; fo
 .smart-plan-links { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 16px 12px; }
 .ledger { margin-top: 22px; border: 1px solid #dce0da; border-radius: 15px; background: var(--surface); overflow: hidden; }
 .ledger-heading { padding: 20px; }
-#save-status { margin-top: 5px; min-height: 1.3em; }
+#save-status:not(:empty) { margin-top: 5px; min-height: 1.3em; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 20px 14px; font-size: 13px; color: var(--muted); }
 #category { font-weight: 550; max-width: 55%; }
 #filter-total { margin-inline-start: auto; }
@@ -124,3 +124,7 @@ dialog::backdrop { background: #1b30376b; }
   .fields { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   dialog { padding: 14px; }
 }
+
+/* Necessities first: lightweight section separators across desktop and mobile */
+tr.priority-heading th { text-align: left; padding: 14px 20px 9px; background: #e8eeea; color: #344f45; font-size: 13px; letter-spacing: .01em; border-top: 1px solid #cbdad0; }
+@media (max-width: 700px) { tr.priority-heading { display: block; padding: 0; } tr.priority-heading th { display: block; padding: 12px 13px 8px; } }

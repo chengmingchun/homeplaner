@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f4ee">
   <title>装修台账 · 2-21101</title>
   <link rel="stylesheet" href="site-ui.css?v=ledger-1">
-  <link rel="stylesheet" href="budget.css?v=smart-home-1">
-  <script type="module" src="budget.js?v=auditable-ledger-20261129"></script>
+  <link rel="stylesheet" href="budget.css?v=necessities-first-20261129">
+  <script type="module" src="budget.js?v=necessities-first-20261129"></script>
 </head>
 <body>
   <header class="budget-header">
@@ -60,8 +60,8 @@
       <div class="ledger-heading">
         <div>
           <h2 id="ledger-heading">开支明细</h2>
-          <p id="save-status" role="status">正在核对 GitHub 主账；本地修改不会自动写回仓库。</p>
-          <p><a href="https://github.com/chengmingchun/homeplaner/tree/main/ledger" target="_blank" rel="noopener">查看 GitHub 主账与报价证据</a></p>
+          <p id="save-status" role="status" aria-live="polite"></p>
+
         </div>
         <div class="site-actions">
           <button class="control" id="download" type="button">导出 CSV</button>

@@ -1,5 +1,23 @@
 const key = 'homeplaner.budget.v1';
-const categories = ['暖通', '智能与网络', '家电', '施工与主材', '定制柜体', '家具与软装', '厨卫设备', '露台', '其他'];
+const categories = ['施工与主材', '定制柜体', '暖通', '厨卫设备', '家电', '家具与软装', '其他', '露台', '智能与网络'];
+// Rank records for presentation without changing localStorage entries or payments.
+const priorityGroups = [{"title":"01 · 基础施工与必要设施","hint":"基础工程与需提前预留安装尺寸的项目","ids":["half","tile","custom","hvac","wash-install","bath-fixtures","heater","heater-bath","hob","tub","construction","finishes","doors","kitchen-cabinets","living-cabinets","wardrobes","kitchen-appliances","baths","network"]},{"title":"02 · 基础入住与预备金","hint":"满足基本入住需求、保留应急空间","ids":["fridge","washer","lighting","furniture","reserve","dryer","seating","beds","inspection"]},{"title":"03 · 舒适升级与可后买设备","hint":"入住后可分批添置、避免集中支出","ids":["dishwasher","water-filter","small-kitchen","tv","robot","rack","outdoor"]},{"title":"04 · 智能家居与小哆啦","hint":"后期升级；施工阶段仍需保留供电及网络预埋","ids":["smart","smart-colmo","smart-hub","smart-display","smart-local-model"]}];
+const priorityIdOrder = priorityGroups.flatMap(group => group.ids);
+function priorityGroup(item) {
+  const found = priorityGroups.findIndex(group => group.ids.includes(item.id));
+  if (found >= 0) return found;
+  if (['施工与主材', '定制柜体', '暖通', '厨卫设备'].includes(item.category)) return 0;
+  if (['家电', '家具与软装', '其他'].includes(item.category)) return 1;
+  if (item.category === '露台') return 2;
+  return 3;
+}
+function orderedItems(items) {
+  const rank = item => {
+    const index = priorityIdOrder.indexOf(item.id);
+    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  return [...items].sort((a, b) => priorityGroup(a) - priorityGroup(b) || rank(a) - rank(b));
+}
 const statuses = {
   pending: '待询价', estimate: '暂估', quote: '已询价',
   selected: '已选定', partial: '部分付款', paid: '已付清',
@@ -113,7 +131,7 @@ function setState(next) {
   state = next;
   try {
     localStorage.setItem(key, JSON.stringify(state));
-    $('save-status').textContent = '已保存到当前浏览器。';
+    $('save-status').textContent = '';
   } catch {
     $('save-status').textContent = '浏览器暂时无法保存，离开前请导出 CSV。';
   }
@@ -174,7 +192,20 @@ function render() {
   $('unallocated').textContent = money(unallocated);
   const category = categoryFilter.value;
   const visible = category ? items.filter(item => item.category === category) : items;
-  $('items').replaceChildren(...visible.map(makeRow));
+  const rows = [];
+  for (let groupIndex = 0; groupIndex < priorityGroups.length; groupIndex++) {
+    const grouped = orderedItems(visible.filter(item => priorityGroup(item) === groupIndex));
+    if (!grouped.length) continue;
+    const separator = document.createElement('tr');
+    separator.className = 'priority-heading';
+    const heading = document.createElement('th');
+    heading.colSpan = 6;
+    heading.scope = 'rowgroup';
+    heading.textContent = priorityGroups[groupIndex].title;
+    separator.append(heading);
+    rows.push(separator, ...grouped.map(makeRow));
+  }
+  $('items').replaceChildren(...rows);
   $('empty').hidden = visible.length !== 0;
   $('filter-total').textContent = category ? `${visible.length} 项 · 预计 ${money(sumEstimated(visible))}` : `${visible.length} 项`;
 }
@@ -255,7 +286,7 @@ function csvCell(value) {
 $('download').addEventListener('click', () => {
   const rows = [
     ['项目', '分类', '预计金额（元）', '已付金额（元）', '状态', '备注'],
-    ...state.items.map(item => [item.name, item.category, yuan(item.planned), yuan(item.paid), statuses[item.status], item.note]),
+    ...orderedItems(state.items).map(item => [item.name, item.category, yuan(item.planned), yuan(item.paid), statuses[item.status], item.note]),
     ['待拆分预算', '', yuan(state.unallocated), '', '', '计入预计总额'],
     ['控制目标', '', yuan(state.target), '', '', ''],
     ['预计总额', '', yuan(state.unallocated + sumEstimated(state.items)), '', '', ''],
@@ -277,7 +308,7 @@ $('refresh-github').addEventListener('click', async () => {
     const next = readState(await response.text());
     if (!next) throw new Error('主账文件格式不匹配');
     setState(next);
-    $('save-status').textContent = '已按 GitHub 主账覆盖本地副本。后续网页修改仍须另行同步到 GitHub。';
+    $('save-status').textContent = '';
   } catch (error) {
     console.error('Failed to refresh GitHub budget', error);
     $('save-status').textContent = '读取 GitHub 主账失败，未覆盖当前本地台账。';
@@ -299,7 +330,7 @@ window.addEventListener('storage', event => {
 async function loadGitHubBaselineIfFresh() {
   try {
     if (localStorage.getItem(key) !== null) {
-      $('save-status').textContent = '当前显示浏览器本地台账；修改未自动同步到 GitHub，请导出 CSV 交由主账核对。';
+      $('save-status').textContent = '';
       return;
     }
     const response = await fetch('./ledger/official.json', {cache: 'no-store'});
@@ -310,7 +341,7 @@ async function loadGitHubBaselineIfFresh() {
     if (localStorage.getItem(key) !== null) return;
     state = baseline;
     render();
-    $('save-status').textContent = '已载入 GitHub 主账快照；后续修改仍只保存在当前浏览器，需另行提交同步。';
+    $('save-status').textContent = '';
   } catch (error) {
     console.warn('Repository budget unavailable, using built-in fallback', error);
     $('save-status').textContent = '未能读取 GitHub 主账，当前为网页内置旧版初始预算；以 GitHub ledger 为准。';
