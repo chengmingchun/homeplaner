@@ -269,6 +269,21 @@ $('download').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+$('refresh-github').addEventListener('click', async () => {
+  if (!window.confirm('重新载入 GitHub 主账将覆盖本浏览器未同步的台账修改。建议先导出 CSV 备份，确定继续吗？')) return;
+  try {
+    const response = await fetch('./ledger/official.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const next = readState(await response.text());
+    if (!next) throw new Error('主账文件格式不匹配');
+    setState(next);
+    $('save-status').textContent = '已按 GitHub 主账覆盖本地副本。后续网页修改仍须另行同步到 GitHub。';
+  } catch (error) {
+    console.error('Failed to refresh GitHub budget', error);
+    $('save-status').textContent = '读取 GitHub 主账失败，未覆盖当前本地台账。';
+  }
+});
+
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
