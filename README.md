@@ -7,6 +7,7 @@
 - [装修效果图](https://chengmingchun.github.io/homeplaner/renders.html)按空间展示同一模型渲染的 27 个视角。
 
 - [装修台账](https://chengmingchun.github.io/homeplaner/budget.html)支持编辑开支、记录已付款、调整控制目标、浏览器保存及 CSV 导出。
+- [可审计预算主账](ledger/README.md)存储结构化预算、品牌报价证据索引及修改规则。网页首次无本地数据时会加载 GitHub 公共快照；网页修改**不会自动提交 GitHub**，需导出后同步。
 
 ## 当前模型
 
