@@ -4,16 +4,24 @@ const statuses = {
   pending: '待询价', estimate: '暂估', quote: '已询价',
   selected: '已选定', partial: '部分付款', paid: '已付清',
 };
+const seedRevision = 2;
+const smartOptions = [
+  ['smart-colmo', 'COLMO · 暖通与家电控制', '智能与网络', null, 'pending', '向厂家核对一拖六各区的线控器、联网模块、网关和调试费。已包含在暖通报价的部分不重复计入。满 ¥60,000 赠标称 ¥6,000 的方案暂记为赠品。'],
+  ['smart-hub', 'Home Assistant · 开源中枢（选配）', '智能与网络', null, 'pending', '可先用计划中的 Mac mini 验证，视常开需求再看独立主机。米家用小米官方集成，COLMO 逐台验证美的集成能读取和控制的功能。'],
+  ['smart-display', '「小哆啦」· 墙面大屏（选配）', '智能与网络', null, 'pending', '玄关或餐边柜择一预留电源和网口。旧平板可先试用，单记屏幕、支架及供电费用。'],
+  ['smart-local-model', 'Ollama · 本地小模型（选配）', '智能与网络', null, 'pending', '后续接入 Home Assistant Assist。已有设备先测试，额外主机或语音终端按需单列。'],
+];
 const seed = [
   ['hvac', '中央空调与新风 · 一拖六', '暖通', 50000, 'quote', 'COLMO 新象 Pro 口头报价 ¥50,000。日立、东芝各 ¥49,000，大金 ¥56,000。样机另询。'],
-  ['smart', '全屋智能 · 米家', '智能与网络', 15000, 'estimate', '暂留原配置。COLMO 满 ¥60,000 赠标称 ¥6,000 的智能方案，赠品暂不冲减现金支出。'],
+  ['smart', '米家 · 灯光、窗帘与传感器', '智能与网络', 15000, 'estimate', '沿用原预算。开关、窗帘电机、传感器及所需网关分项询价，和 COLMO 暖通、家电并行。'],
+  ...smartOptions,
   ['network', '有线网络与无线 AP', '智能与网络', null, 'pending', '网线、交换机、AP 点位与弱电箱。'],
   ['fridge', '十字门冰箱', '家电', 4999, 'estimate', '共享预算中的东芝 520 L 报价。模型按 COLMO 十字门预留，实际采购型号与报价待确认。'],
   ['tv', '客厅电视 · 小米 S85', '家电', 4420, 'estimate', '共享预算暂估。'],
   ['washer', 'COLMO 洗衣机', '家电', null, 'pending', '餐边柜左侧，待定型号。'],
   ['dryer', 'COLMO 烘干机', '家电', null, 'pending', '餐边柜右侧，待定型号。'],
   ['robot', '扫拖机器人', '家电', null, 'pending', '次卫外台盆下方预留。'],
-  ['heater', 'COLMO 厨房热水器', '厨卫设备', null, 'pending', '品牌已暂选，安装方案待核实。'],
+  ['heater', 'COLMO 16 升燃气热水器', '厨卫设备', null, 'pending', '厨房明装，参照 JSQ30-CSE316-HS1。整机、安装辅材和排烟分别问价。'],
   ['kitchen-appliances', '洗碗机、灶具与烟机', '厨卫设备', null, 'pending', '一起核对开孔及安装需求。'],
   ['baths', '两卫洁具与浴缸', '厨卫设备', null, 'pending', '含台盆、马桶、淋浴和主卫浴缸。'],
   ['construction', '基础施工与辅材', '施工与主材', null, 'pending', '水电、防水、墙顶面施工及辅材。'],
@@ -43,12 +51,39 @@ const cents = input => input.value === '' ? null : Math.round(input.valueAsNumbe
 const yuan = amount => amount === null ? '' : amount / 100;
 const amount = item => Math.max(item.planned ?? 0, item.paid ?? 0);
 const sumEstimated = items => items.reduce((total, item) => total + amount(item), 0);
+const previousDetails = new Map([
+  ['smart', ['全屋智能 · 米家', '暂留原配置。COLMO 满 ¥60,000 赠标称 ¥6,000 的智能方案，赠品暂不冲减现金支出。']],
+  ['heater', ['COLMO 厨房热水器', '品牌已暂选，安装方案待核实。']],
+]);
+
+function makeSeedItem([id, name, category, planned, status, note]) {
+  return {
+    id, name, category, planned: planned === null ? null : planned * 100, paid: null, status, note,
+  };
+}
 
 function initialState() {
-  const items = seed.map(([id, name, category, planned, status, note]) => ({
-    id, name, category, planned: planned === null ? null : planned * 100, paid: null, status, note,
-  }));
-  return {target: 30000000, unallocated: 36070000 - sumEstimated(items), items};
+  const items = seed.map(makeSeedItem);
+  return {seedRevision, target: 30000000, unallocated: 36070000 - sumEstimated(items), items};
+}
+
+function refreshSeedDetails(data) {
+  if (data.seedRevision >= seedRevision) return data;
+  const items = data.items.map(item => {
+    const prior = previousDetails.get(item.id);
+    if (!prior) return item;
+    const [, name, , , , note] = seed.find(row => row[0] === item.id);
+    return {
+      ...item,
+      name: item.name === prior[0] ? name : item.name,
+      note: item.note === prior[1] ? note : item.note,
+    };
+  });
+  const additions = smartOptions.map(makeSeedItem)
+    .filter(option => !items.some(item => item.id === option.id || item.name === option.name));
+  const smartIndex = items.findIndex(item => item.id === 'smart');
+  items.splice(smartIndex < 0 ? items.length : smartIndex + 1, 0, ...additions);
+  return {...data, seedRevision, items};
 }
 
 function readState(raw) {
@@ -59,7 +94,7 @@ function readState(raw) {
   const validItems = data.items.every(item => item && typeof item.id === 'string' &&
     typeof item.name === 'string' && typeof item.note === 'string' && categories.includes(item.category) &&
     Object.hasOwn(statuses, item.status) && validAmount(item.planned) && validAmount(item.paid));
-  return validItems ? data : null;
+  return validItems ? refreshSeedDetails(data) : null;
 }
 
 function loadState() {
