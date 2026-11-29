@@ -37,24 +37,6 @@
       <p class="breakdown">明细预计 <strong id="itemized">—</strong><span aria-hidden="true"> · </span>待拆分预算 <strong id="unallocated">—</strong></p>
     </section>
 
-    <details class="smart-plan">
-      <summary>智能方案 · COLMO、米家与「小哆啦」</summary>
-      <div class="smart-plan-content">
-        <div>
-          <h2>先并行</h2>
-          <p>COLMO 管空调、新风和自家家电，米家管灯、窗帘和传感器。两边保留原厂控制。</p>
-        </div>
-        <div>
-          <h2>再用大屏统一入口</h2>
-          <p>墙面平板显示 Home Assistant 仪表盘。先验证中央空调分区、温度和新风档位，把能接入的功能放到同一屏。</p>
-        </div>
-        <div>
-          <h2>最后加本地语音</h2>
-          <p>用 Assist 与 Ollama 接入本地模型。先开放灯光、窗帘和室温查询，燃气热水器留给原厂和现场控制。</p>
-        </div>
-      </div>
-      <p class="smart-plan-links"><a href="https://github.com/XiaoMi/ha_xiaomi_home/blob/main/doc/README_zh.md">小米官方米家集成</a><a href="https://www.home-assistant.io/integrations/midea/">Home Assistant 美的集成</a><a href="https://www.home-assistant.io/integrations/ollama/">Ollama 集成</a></p>
-    </details>
 
     <section class="ledger" aria-labelledby="ledger-heading">
       <div class="ledger-heading">
@@ -82,6 +64,25 @@
       </table>
       <p class="empty" id="empty" hidden>这个分类还没有开支。</p>
     </section>
+    <details class="smart-plan">
+      <summary>智能方案 · COLMO、米家与「小哆啦」</summary>
+      <div class="smart-plan-content">
+        <div>
+          <h2>先并行</h2>
+          <p>COLMO 管空调、新风和自家家电，米家管灯、窗帘和传感器。两边保留原厂控制。</p>
+        </div>
+        <div>
+          <h2>再用大屏统一入口</h2>
+          <p>墙面平板显示 Home Assistant 仪表盘。先验证中央空调分区、温度和新风档位，把能接入的功能放到同一屏。</p>
+        </div>
+        <div>
+          <h2>最后加本地语音</h2>
+          <p>用 Assist 与 Ollama 接入本地模型。先开放灯光、窗帘和室温查询，燃气热水器留给原厂和现场控制。</p>
+        </div>
+      </div>
+      <p class="smart-plan-links"><a href="https://github.com/XiaoMi/ha_xiaomi_home/blob/main/doc/README_zh.md">小米官方米家集成</a><a href="https://www.home-assistant.io/integrations/midea/">Home Assistant 美的集成</a><a href="https://www.home-assistant.io/integrations/ollama/">Ollama 集成</a></p>
+    </details>
+
     <footer class="source">
       <span>默认从 GitHub 主账加载公开预算快照；网页编辑仅存本浏览器。报价、成交和已付要分开核验，涉及个人隐私的凭证请脱敏后提交。</span>
     </footer>
