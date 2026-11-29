@@ -269,6 +269,21 @@ $('download').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+$('refresh-github').addEventListener('click', async () => {
+  if (!window.confirm('重新载入 GitHub 主账将覆盖本浏览器未同步的台账修改。建议先导出 CSV 备份，确定继续吗？')) return;
+  try {
+    const response = await fetch('./ledger/official.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const next = readState(await response.text());
+    if (!next) throw new Error('主账文件格式不匹配');
+    setState(next);
+    $('save-status').textContent = '已按 GitHub 主账覆盖本地副本。后续网页修改仍须另行同步到 GitHub。';
+  } catch (error) {
+    console.error('Failed to refresh GitHub budget', error);
+    $('save-status').textContent = '读取 GitHub 主账失败，未覆盖当前本地台账。';
+  }
+});
+
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
@@ -280,4 +295,27 @@ window.addEventListener('storage', event => {
     render();
   }
 });
+// Read-only shared baseline from GitHub Pages. Never overwrite a browser's unsynced edits.
+async function loadGitHubBaselineIfFresh() {
+  try {
+    if (localStorage.getItem(key) !== null) {
+      $('save-status').textContent = '当前显示浏览器本地台账；修改未自动同步到 GitHub，请导出 CSV 交由主账核对。';
+      return;
+    }
+    const response = await fetch('./ledger/official.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error('GitHub baseline HTTP ' + response.status);
+    const baseline = readState(await response.text());
+    if (!baseline) throw new Error('GitHub baseline schema mismatch');
+    // If the user edited during loading, respect their local version.
+    if (localStorage.getItem(key) !== null) return;
+    state = baseline;
+    render();
+    $('save-status').textContent = '已载入 GitHub 主账快照；后续修改仍只保存在当前浏览器，需另行提交同步。';
+  } catch (error) {
+    console.warn('Repository budget unavailable, using built-in fallback', error);
+    $('save-status').textContent = '未能读取 GitHub 主账，当前为网页内置旧版初始预算；以 GitHub ledger 为准。';
+  }
+}
+
 render();
+loadGitHubBaselineIfFresh();

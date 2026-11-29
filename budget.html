@@ -7,7 +7,7 @@
   <title>装修台账 · 2-21101</title>
   <link rel="stylesheet" href="site-ui.css?v=ledger-1">
   <link rel="stylesheet" href="budget.css?v=smart-home-1">
-  <script type="module" src="budget.js?v=smart-home-1"></script>
+  <script type="module" src="budget.js?v=auditable-ledger-20261129"></script>
 </head>
 <body>
   <header class="budget-header">
@@ -60,10 +60,12 @@
       <div class="ledger-heading">
         <div>
           <h2 id="ledger-heading">开支明细</h2>
-          <p id="save-status" role="status">修改保存在当前浏览器。</p>
+          <p id="save-status" role="status">正在核对 GitHub 主账；本地修改不会自动写回仓库。</p>
+          <p><a href="https://github.com/chengmingchun/homeplaner/tree/main/ledger" target="_blank" rel="noopener">查看 GitHub 主账与报价证据</a></p>
         </div>
         <div class="site-actions">
           <button class="control" id="download" type="button">导出 CSV</button>
+          <button class="control" id="refresh-github" type="button" title="覆盖本浏览器的本地修改，请先导出备份">读取 GitHub 主账</button>
           <button class="control control--primary" id="add-item" type="button">＋ 新增开支</button>
         </div>
       </div>
@@ -81,7 +83,7 @@
       <p class="empty" id="empty" hidden>这个分类还没有开支。</p>
     </section>
     <footer class="source">
-      <span>初始金额沿用共享预算中的报价与估算。</span>
+      <span>默认从 GitHub 主账加载公开预算快照；网页编辑仅存本浏览器。报价、成交和已付要分开核验，涉及个人隐私的凭证请脱敏后提交。</span>
     </footer>
   </main>
 
