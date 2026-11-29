@@ -1,0 +1,205 @@
+{
+  "seedRevision": 2,
+  "target": 30000000,
+  "unallocated": 0,
+  "items": [
+    {
+      "id": "half",
+      "name": "半包施工",
+      "category": "施工与主材",
+      "planned": 10000000,
+      "paid": null,
+      "status": "estimate",
+      "note": "已获得11万元口头/商家整体报价；10万元仅为目标。含人工辅材，细项待报价单核对。"
+    },
+    {
+      "id": "tile",
+      "name": "瓷砖、石材主材",
+      "category": "施工与主材",
+      "planned": 2500000,
+      "paid": null,
+      "status": "estimate",
+      "note": "与半包铺贴人工分开，露台采用防滑方案。"
+    },
+    {
+      "id": "custom",
+      "name": "全屋定制、橱柜、室内门与岛台",
+      "category": "定制柜体",
+      "planned": 8000000,
+      "paid": null,
+      "status": "estimate",
+      "note": "含柜体、U型厨房橱柜、承重墙包柜、双人电竞桌、岛台和室内门，避免与施工重复。"
+    },
+    {
+      "id": "hvac",
+      "name": "中央空调＋新风（一拖六）",
+      "category": "暖通",
+      "planned": 5000000,
+      "paid": null,
+      "status": "quote",
+      "note": "COLMO新象Pro报价约5万元；日立和东芝4.9万、大金5.6万。配置清单与新风参数待核；促销赠品不抵扣现金。"
+    },
+    {
+      "id": "fridge",
+      "name": "冰箱（520L候选）",
+      "category": "家电",
+      "planned": 499900,
+      "paid": null,
+      "status": "quote",
+      "note": "东芝520L用户报4999元；完整型号未核。模型COLMO冰箱仅为尺寸预演，非已决定购买。"
+    },
+    {
+      "id": "hob",
+      "name": "烟机＋灶具",
+      "category": "厨卫设备",
+      "planned": 350000,
+      "paid": null,
+      "status": "estimate",
+      "note": "方太/老板待选，图片中的网友价格仅作对照。"
+    },
+    {
+      "id": "dishwasher",
+      "name": "洗碗机",
+      "category": "厨卫设备",
+      "planned": 300000,
+      "paid": null,
+      "status": "estimate",
+      "note": "方太等候选，核实尺寸及水电点位。"
+    },
+    {
+      "id": "water-filter",
+      "name": "净水器",
+      "category": "厨卫设备",
+      "planned": 100000,
+      "paid": null,
+      "status": "estimate",
+      "note": "具体型号待定。"
+    },
+    {
+      "id": "small-kitchen",
+      "name": "微波炉与小厨电",
+      "category": "家电",
+      "planned": 100000,
+      "paid": null,
+      "status": "estimate",
+      "note": "可入住后买。"
+    },
+    {
+      "id": "tub",
+      "name": "主卫浴缸",
+      "category": "厨卫设备",
+      "planned": 600000,
+      "paid": null,
+      "status": "estimate",
+      "note": "浴缸5000元以上，施工退墙与空间须复尺。"
+    },
+    {
+      "id": "bath-fixtures",
+      "name": "两卫其他洁具",
+      "category": "厨卫设备",
+      "planned": 800000,
+      "paid": null,
+      "status": "estimate",
+      "note": "马桶、花洒、台盆、浴室柜，不含浴缸及浴霸。"
+    },
+    {
+      "id": "washer",
+      "name": "洗衣房设备",
+      "category": "家电",
+      "planned": 850000,
+      "paid": null,
+      "status": "estimate",
+      "note": "当前预算占位为一体机；近期讨论的小乌梅5.0＋双小筒＋独立烘干机为备选，尚未锁定采购。"
+    },
+    {
+      "id": "wash-install",
+      "name": "洗衣设备安装配件",
+      "category": "施工与主材",
+      "planned": 100000,
+      "paid": null,
+      "status": "estimate",
+      "note": "给排水、电源、安装辅件；主卫局部退墙的施工费归属待核。洗鞋机已删除。"
+    },
+    {
+      "id": "lighting",
+      "name": "普通灯具、窗帘布及软装",
+      "category": "家具与软装",
+      "planned": 700000,
+      "paid": null,
+      "status": "estimate",
+      "note": "不含米家智能开关和电动窗帘电机，避免重算。"
+    },
+    {
+      "id": "furniture",
+      "name": "成品家具",
+      "category": "家具与软装",
+      "planned": 1800000,
+      "paid": null,
+      "status": "estimate",
+      "note": "部分可入住后添置，其中约12500元为可延后购买规划额；延期不等于降低总成本。"
+    },
+    {
+      "id": "reserve",
+      "name": "应急预备金",
+      "category": "其他",
+      "planned": 1800000,
+      "paid": null,
+      "status": "estimate",
+      "note": "未发生的预备金，不能计作已付。"
+    },
+    {
+      "id": "smart",
+      "name": "米家智能与家庭网络",
+      "category": "智能与网络",
+      "planned": 1500000,
+      "paid": null,
+      "status": "estimate",
+      "note": "基准智能方案：开关/窗帘电机/传感器/网关/网络；COLMO赠智能为替代或互补，不能直接相加。小哆啦大屏/服务器新增硬件暂不计入。"
+    },
+    {
+      "id": "tv",
+      "name": "客厅85寸电视",
+      "category": "家电",
+      "planned": 442000,
+      "paid": null,
+      "status": "quote",
+      "note": "小米S85 Mini LED 2025款 L85MB-S，用户截图显示国补后4420元，资格/结算未核。"
+    },
+    {
+      "id": "robot",
+      "name": "扫拖机器人",
+      "category": "家电",
+      "planned": 300000,
+      "paid": null,
+      "status": "estimate",
+      "note": "可入住后采购；预留排水/电源。"
+    },
+    {
+      "id": "heater",
+      "name": "燃气热水器",
+      "category": "厨卫设备",
+      "planned": 150000,
+      "paid": null,
+      "status": "estimate",
+      "note": "安装类型和主卫浴缸供水能力需要再核。"
+    },
+    {
+      "id": "heater-bath",
+      "name": "两卫浴霸",
+      "category": "厨卫设备",
+      "planned": 120000,
+      "paid": null,
+      "status": "estimate",
+      "note": "含两卫，网友参考价不能视为正式报价。"
+    },
+    {
+      "id": "rack",
+      "name": "电动晾衣架",
+      "category": "家电",
+      "planned": 60000,
+      "paid": null,
+      "status": "estimate",
+      "note": "按是否有合适安装位决定，可延后。"
+    }
+  ]
+}
