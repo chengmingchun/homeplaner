@@ -9,6 +9,10 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+# Pass -- --west to build a second layout without replacing the original assets.
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+west='--west' in args
+layout='west-layout' if west else 'island-layout'
 OUT = Path(__file__).resolve().parent
 SOURCE = OUT.parent / '20261121'
 CABINET_SOURCE = OUT.parent / 'wall-cabinet'
@@ -647,10 +651,11 @@ box('Robot dock sensor strip',(3.364,3.628,6.106,6.113,.211,.231),dark,.003)
 cylinder('Robot vacuum body',3.496,5.970,.09,.171,.081,fabric)
 cylinder('Robot vacuum lidar cap',3.496,6.018,.135,.039,.019,dark)
 
-# Keep the controls and doors accessible from dining under an independent counter.
-box('Dining laundry left gable',(3.31,4.057,6.52,6.554,.02,2.40),ivory)
-box('Dining laundry right gable',(3.31,4.057,8.031,8.070,.02,2.40),ivory)
-box('Dining laundry limestone counter',(3.31,4.073,6.52,8.07,.903,.94),bone,.008)
+# The master bath recess and wine shelves stay in both layouts.
+dining='Dining sideboard' if west else 'Dining laundry'
+box(dining+' left gable',(3.31,4.057,6.52,6.554,.02,2.40),ivory)
+box(dining+' right gable',(3.31,4.057,8.031,8.070,.02,2.40),ivory)
+box(dining+' limestone counter',(3.31,4.073,6.52,8.07,.903,.94),bone,.008)
 box('Wine cabinet sea-salt blue back',(3.316,3.345,6.556,8.03,1.36,2.40),sea_salt_inset)
 for z in [1.366,1.685,2.009,2.371]:
     box('Wine cabinet warm wood shelf',(3.339,3.707,6.555,8.032,z,z+.026),pale_oak)
@@ -677,37 +682,88 @@ for role,ref,y,back in [('washer','CGU12W-X1',6.907,3.440),
     box(f'{name} panel indicator',(4.022,4.023,y+.103,y+.185,.793,.799),appliance_trim,.001)
     box(f'{name} service drawer',(4.018,4.021,y-.253,y-.097,.766,.828),appliance_white,.002)
     box(f'{name} service drawer reveal',(4.020,4.022,y-.240,y-.114,.774,.777),appliance_trim,.001)
-box('Laundry central slim drawer carcass',(3.365,4.014,7.222,7.362,.078,.899),pale_oak,.002)
-box('Laundry central recessed plinth',(3.373,3.982,7.227,7.357,.022,.078),dark,.002)
-for z0,z1 in [(.084,.347),(.353,.620),(.626,.891)]:
-    box('Laundry central oak drawer front',(4.013,4.041,7.226,7.358,z0,z1),pale_oak,.003)
+if west:
+    # Give the recess back to dining. Paired drawer banks align with the wine cabinet.
+    reparent(box('Sideboard soffit',(3.31,4.028,6.52,8.07,2.40,2.79),pale_oak),facade)
+    for y1,y2 in [(6.52,7.289),(7.295,8.07)]:
+        reparent(box('Sideboard flush upper fronts',(4.028,4.057,y1,y2,2.403,2.79),ivory,.002),facade)
+    box('Sideboard inset shadow plinth',(3.37,3.966,6.58,8.00,.019,.113),dark)
+    box('Sideboard oak carcass',(3.36,4.025,6.555,8.03,.113,.903),pale_oak)
+    for y1,y2 in [(6.56,7.289),(7.295,8.025)]:
+        for bottom,top in [(.118,.419),(.426,.705),(.714,.885)]:
+            box('Sideboard cutlery and crockery drawers',(4.025,4.057,y1,y2,bottom,top),
+                fog_lacquer if bottom>.71 else ivory,.004)
+    box('Sideboard oak splashback',(3.316,3.343,6.555,8.03,.94,1.36),pale_oak)
+    box('Sideboard concealed task light',(3.664,3.697,6.57,8.02,1.357,1.366),light)
+    box('Sideboard walnut tea tray',(3.638,3.96,7.51,7.927,.94,.961),walnut,.012)
+    for y in [7.623,7.795]:
+        cylinder('Sideboard cup',3.813,y,1.006,.054,.09,ceramic_blue)
+        cylinder('Sideboard tea surface',3.813,y,1.051,.048,.002,dark)
+    for y,h in [(6.704,.214),(6.877,.145)]:
+        cylinder('Sideboard stoneware caddy',3.624,y,.94+h/2,.072,h,soft_white)
+        cylinder('Sideboard walnut lid',3.624,y,.947+h,.073,.014,walnut)
 
-# Open-floor utility store with adjustable shelving and a tall bay for luggage.
-for z in [.31,.77,1.22,1.66,2.05]:
-    box('Utility adjustable rear shelf',(10.285,10.629,6.674,7.451,z,z+.024),pale_oak)
-for y in [6.692,7.43,8.13]:
-    box('Utility slotted upright',(10.607,10.632,y,y+.018,.098,2.28),silver)
-for y in [7.60,7.83]:
-    box('Utility upright suitcase',(10.29,10.62,y,y+.164,.024,.665),slate,.023)
-box('Utility cleaning tool rack',(9.565,10.074,8.192,8.208,1.38,1.433),pale_oak)
-for x in [9.63,9.87]:
-    cylinder('Utility cleaning handle',x,8.12,.817,.015,1.20,silver)
+    # Use the existing door centreline. The user stands in the aisle to load the drums.
+    # These are envelopes, not cabinet cut sizes or confirmed manufacturer clearances.
+    front,axis=9.87,7.47
+    bpy.context.view_layer.update()
+    for role,y,rise in [('washer',6.907,0),('dryer',7.677,.891)]:
+        turn=(Matrix.Translation(point(front,axis,rise)) @ Matrix.Rotation(math.pi,4,'Z')
+              @ Matrix.Translation(-point(4.018,y,0)))
+        for obj in bpy.data.objects:
+            if obj.name.startswith('COLMO '+role+' '):
+                obj.matrix_world=turn @ obj.matrix_world
+    box('Laundry stacking kit placeholder',(front,10.445,axis-.298,axis+.298,.869,.910),appliance_trim)
+    box('Laundry bridge above service gap',(10.11,10.616,7.12,7.82,2.028,2.052),pale_oak)
+    # Twin adjustable shelf bays. Keep the face clear of both portholes and the service route.
+    for i,(y1,y2) in enumerate([(6.667,7.12),(7.82,8.19)]):
+        for y in (y1+.022,y2-.038):
+            box('Utility twin hanging rail',(10.602,10.63,y,y+.016,.099,2.33),silver)
+        box('Utility oak end',(10.15,10.608,y2-.018 if i==0 else y1,y2 if i==0 else y1+.018,.067,2.33),pale_oak)
+        shelves=(.105,.505,.905,1.278,1.653,2.028,2.305) if i==0 else (.105,.596,1.28,1.653,2.028,2.305)
+        for z in shelves:
+            box('Utility adjustable oak shelf',(10.157,10.607,y1,y2,z,z+.024),pale_oak)
+        for z in ((.129,.529,1.677) if i==0 else (.129,1.304,1.677)):
+            box('Utility pull-out fabric bin',(10.165,10.56,y1+.027,y2-.027,z,z+.252),fog_lacquer if z>1.6 else fabric,.014)
+            box('Utility bin handhold',(10.162,10.166,(y1+y2)/2-.053,(y1+y2)/2+.053,z+.172,z+.195),dark,.003)
+        for y in [y1+.097,y1+.222]:
+            z=.929 if i==0 else .620
+            cylinder('Utility cleaning bottle',10.27,y,z+.117,.047,.234,soft_white)
+            cylinder('Utility bottle cap',10.27,y,z+.249,.028,.03,silver)
+    box('Utility wash light',(10.123,10.15,7.128,7.811,2.015,2.028),light)
+else:
+    box('Laundry central slim drawer carcass',(3.365,4.014,7.222,7.362,.078,.899),pale_oak,.002)
+    box('Laundry central recessed plinth',(3.373,3.982,7.227,7.357,.022,.078),dark,.002)
+    for z0,z1 in [(.084,.347),(.353,.620),(.626,.891)]:
+        box('Laundry central oak drawer front',(4.013,4.041,7.226,7.358,z0,z1),pale_oak,.003)
+
+    # Open-floor utility store with adjustable shelving and a tall bay for luggage.
+    for z in [.31,.77,1.22,1.66,2.05]:
+        box('Utility adjustable rear shelf',(10.285,10.629,6.674,7.451,z,z+.024),pale_oak)
+    for y in [6.692,7.43,8.13]:
+        box('Utility slotted upright',(10.607,10.632,y,y+.018,.098,2.28),silver)
+    for y in [7.60,7.83]:
+        box('Utility upright suitcase',(10.29,10.62,y,y+.164,.024,.665),slate,.023)
+    box('Utility cleaning tool rack',(9.565,10.074,8.192,8.208,1.38,1.433),pale_oak)
+    for x in [9.63,9.87]:
+        cylinder('Utility cleaning handle',x,8.12,.817,.015,1.20,silver)
 
 # Keep the original openings behind one continuous cabinet and wall-panel face.
 tv_face=9.27
-box('TV wall backing',(9.478,9.681,9.379,12.412,.02,2.418),pale_oak)
-box('TV media plinth',(9.365,9.66,9.40,12.385,.022,.087),dark)
-for i in range(4):
-    y=9.395+i*.748
-    box('TV dusty blue low push-to-open front',(tv_face,9.499,y,y+.742,.088,.513),fog_lacquer,.004)
-box('TV floating limestone ledge',(tv_face,9.687,9.389,12.401,.513,.548),bone,.006)
-box('TV top aligned cabinets',(tv_face,9.684,9.385,12.405,1.97,2.425),ivory,.005)
-for y1,y2 in [(9.385,9.496),(12.277,12.405)]:
-    box('TV niche side panel',(tv_face,9.498,y1,y2,.548,1.97),ivory,.004)
-box('TV sea-salt blue niche accent',(9.472,9.478,11.985,12.277,.548,1.97),sea_salt_inset,.002)
-box('TV recessed display',(9.412,9.475,9.971,11.829,.795,1.865),dark,.021)
-box('TV glass',(9.404,9.413,9.994,11.806,.814,1.847),bpy.data.materials['Screen'],.016)
-box('TV niche light',(9.453,9.471,9.576,12.19,1.961,1.970),light)
+if not west:
+    box('TV wall backing',(9.478,9.681,9.379,12.412,.02,2.418),pale_oak)
+    box('TV media plinth',(9.365,9.66,9.40,12.385,.022,.087),dark)
+    for i in range(4):
+        y=9.395+i*.748
+        box('TV dusty blue low push-to-open front',(tv_face,9.499,y,y+.742,.088,.513),fog_lacquer,.004)
+    box('TV floating limestone ledge',(tv_face,9.687,9.389,12.401,.513,.548),bone,.006)
+    box('TV top aligned cabinets',(tv_face,9.684,9.385,12.405,1.97,2.425),ivory,.005)
+    for y1,y2 in [(9.385,9.496),(12.277,12.405)]:
+        box('TV niche side panel',(tv_face,9.498,y1,y2,.548,1.97),ivory,.004)
+    box('TV sea-salt blue niche accent',(9.472,9.478,11.985,12.277,.548,1.97),sea_salt_inset,.002)
+    box('TV recessed display',(9.412,9.475,9.971,11.829,.795,1.865),dark,.021)
+    box('TV glass',(9.404,9.413,9.994,11.806,.814,1.847),bpy.data.materials['Screen'],.016)
+    box('TV niche light',(9.453,9.471,9.576,12.19,1.961,1.970),light)
 
 # Extend the original doorway reveal to the cabinet face without changing the original opening.
 for y1,y2 in [(8.325,8.500),(9.342,9.38)]:
@@ -729,8 +785,14 @@ for y1,y2 in ((curve_y,7.118),(7.841,8.325)):
 reparent(box('Utility flush header',(tv_face,9.346,7.118,7.841,2.222,2.425),ivory,.002),facade)
 utility_hinge=group('UtilityDoorHinge',bpy.data.objects['Doors'])
 utility_hinge.location=point(tv_face+.039,7.128,0)
-utility_hinge['openAngleDegrees']=90
-use_pivot(box('Utility inward flush wall-panel leaf',(tv_face,tv_face+.041,7.123,7.837,.025,2.215),ivory,.003),utility_hinge)
+if west:
+    # Flush sliding hardware takes the leaf out of plane before sliding north.
+    utility_hinge['slideOutM']=.068
+    utility_hinge['slideNorthM']=.772
+    reparent(box('Utility concealed slide track',(9.275,9.313,6.317,7.844,2.216,2.222),dark,.001),facade)
+else:
+    utility_hinge['openAngleDegrees']=90
+use_pivot(box('Utility sliding flush leaf' if west else 'Utility inward flush wall-panel leaf',(tv_face,tv_face+.041,7.123,7.837,.025,2.215),ivory,.003),utility_hinge)
 use_pivot(box('Utility interior recessed pull',(tv_face+.040,tv_face+.046,7.709,7.793,1.020,1.055),silver,.002),utility_hinge)
 for y1,y2 in ((7.083,7.118),(7.841,7.870)):
     reparent(box('Utility aligned jamb',(tv_face+.017,9.477,y1,y2,.02,2.222),ivory,.002),facade)
@@ -745,9 +807,10 @@ reparent(box('Entry bridge wall panel',(curve_x,9.643,entry_face,6.063,.019,2.42
 
 # Repeat the real jamb seams across the fixed panels and their heads.
 for y in [6.639,7.120,7.839,8.096,8.501,9.339,9.788,11.668]:
-    bottom=1.970 if y > 9.382 else .026
+    bottom=1.970 if y > 9.382 and not west else .026
+    half_gap=.0015 if west and y in (7.120,7.839) else .0025
     reparent(box('TV wall charcoal vertical reveal',
-                 (tv_face-.002,tv_face+.001,y-.0025,y+.0025,bottom,2.420),
+                 (tv_face-.002,tv_face+.001,y-half_gap,y+half_gap,bottom,2.420),
                  shadow_joint,0),facade)
 
 # All three displays share the straight west-wall desktop.
@@ -1100,6 +1163,7 @@ for name,x1,x2,y,bottom,top in [
     curtain(name,x1,x2,y,bottom,top)
 
 # Living room textiles, a soft base under the existing L sofa and muted art.
+seating_start=set(bpy.data.objects)
 box('Living wool rug',(4.542,8.291,9.154,12.213,.020,.033),rug_weave,.011)
 box('Cloud main upholstered base',(4.588,5.541,9.338,11.863,.051,.295),fabric,.090)
 box('Cloud chaise upholstered base',(4.813,6.318,11.237,12.087,.051,.283),fabric,.088)
@@ -1132,6 +1196,15 @@ box('Recliner side lever',(7.597,7.722,10.082,10.119,.324,.375),dark,.009)
 for obj in set(bpy.data.objects)-recliner_start:
     obj.matrix_world=recliner_rotation @ obj.matrix_world
 
+if west:
+    # Mirror only the seating, keeping the chaise on the terrace end. Leave both doorways clear.
+    bpy.context.view_layer.update()
+    for obj in set(bpy.data.objects)-seating_start:
+        recliner=obj.name.startswith('Recliner')
+        mirror=Matrix.Diagonal((-1,1,1,1))
+        mirror.translation=Vector(((13.29 if recliner else 13.65)-2*6.425,-.062 if recliner else -.115,0))
+        obj.matrix_world=mirror @ obj.matrix_world
+
 box('Living art oak frame',(4.028,4.053,9.887,11.161,1.30,2.027),pale_oak,.009)
 box('Living art warm paper',(4.052,4.056,9.905,11.142,1.319,2.010),paper,.003)
 for y,z,r,color in [(10.23,1.711,.197,fog_blue),(10.579,1.633,.176,fog_light),
@@ -1145,8 +1218,58 @@ cylinder('Lounge lamp diffuser',4.34,9.652,1.306,.116,.009,light)
 box('Living coffee-table cloth book',(6.426,6.665,10.397,10.728,.342,.365),fog_blue,.006)
 box('Living coffee-table paper book',(6.462,6.656,10.431,10.695,.366,.384),paper,.004)
 cylinder('Living low ceramic vessel',6.824,10.765,.399,.062,.114,ceramic_blue)
-box('Media niche timber display books',(9.352,9.451,11.991,12.145,.550,.615),paper,.003)
-cylinder('Media niche short vessel',9.404,9.644,.615,.057,.134,ceramic_blue)
+if west:
+    # Preserve both structural returns and the lintel. Hinge the bedroom door at the
+    # south jamb, opening into the bedroom clear of the bath door and wardrobe.
+    for obj in list(bpy.data.objects):
+        if obj.name.startswith(('Door_MasterBedroom_East','Finished door head MasterBedroom_East')) and not obj.get('wall'):
+            bpy.data.objects.remove(obj,do_unlink=True)
+    master_hinge=group('MasterHiddenDoorHinge',bpy.data.objects['Doors'])
+    master_hinge.location=point(4.007,9.208,0)
+    master_hinge['openAngleDegrees']=90
+    use_pivot(box('Master flush inward leaf',(4.007,4.057,8.289,9.208,.03,2.162),ivory,.002),master_hinge)
+    use_pivot(box('Master flush edge pull',(4.057,4.059,8.305,8.321,.866,1.162),dark,.001),master_hinge)
+    use_pivot(box('Master inner privacy lever',(3.958,4.007,8.358,8.485,1.01,1.032),silver,.003),master_hinge)
+    for y1,y2 in [(8.07,8.284),(9.214,9.26)]:
+        reparent(box('Master flush jamb',(3.912,4.057,y1,y2,.02,2.167),ivory,.002),facade)
+    for y1,y2 in [(8.24,8.284),(9.214,9.26)]:
+        reparent(box('Master return lining',(3.8,3.912,y1,y2,.02,2.167),ivory,.002),facade)
+    reparent(box('Master door lining head',(3.80,4.007,8.24,9.26,2.167,2.20),ivory,.001),facade)
+    for y1,y2 in [(8.07,8.284),(8.289,9.208),(9.214,9.26)]:
+        reparent(box('Master flush transom',(3.986,4.057,y1,y2,2.167,2.79),ivory,.002),facade)
+
+    # The same face runs through the door, the display and a narrow timber return at the window.
+    for y1,y2,mat in [(9.26,10.198,ivory),(10.203,11.142,ivory),(11.147,12.086,ivory),(12.091,12.41,pale_oak)]:
+        reparent(box('West media wall panel',(4.02,4.057,y1,y2,.019,2.79),mat,.002),facade)
+    reparent(box('West media door head continuation',(4.056,4.058,9.215,12.086,2.163,2.166),silver,0),facade)
+    for y in [9.211,10.2,11.144,12.088]:
+        reparent(box('West media shadow seam',(4.031,4.054,y-.002,y+.002,2.168 if y<9.26 else .02,2.79),shadow_joint,0),facade)
+    box('West TV concealed mounting rail',(4.057,4.101,10.125,11.224,1.028,1.422),dark)
+    box('West TV recessed display',(4.101,4.162,9.742,11.6,.721,1.791),shadow_joint,.014)
+    box('West TV glass',(4.162,4.17,9.759,11.583,.738,1.774),screen_mat,.007)
+    box('West media floating oak carcass',(4.057,4.414,9.368,12.035,.195,.475),pale_oak,.008)
+    for i in range(4):
+        y=9.374+i*.664
+        box('West media mist-blue drawer',(4.414,4.437,y,y+.658,.199,.461),fog_lacquer,.004)
+    box('West media stone shelf',(4.057,4.443,9.36,12.043,.475,.499),bone,.006)
+    box('West media indirect light',(4.108,4.125,9.42,11.98,.185,.195),light,.002)
+    box('West media display books',(4.174,4.342,11.69,11.939,.499,.560),paper,.005)
+    cylinder('West media ceramic vase',4.255,9.569,.59,.071,.182,ceramic_blue)
+    cylinder('West media ceramic neck',4.255,9.569,.705,.034,.048,ceramic_blue)
+    # Shallow storage and framed art now form the backdrop to the sofa.
+    reparent(box('East linen cabinet body',(9.292,9.685,9.38,12.408,.024,2.424),pale_oak),facade)
+    for y1,y2 in [(9.38,9.785),(9.791,11.665),(11.671,12.408)]:
+        reparent(box('East linen flush fronts',(9.27,9.292,y1,y2,.024,2.424),ivory,.002),facade)
+    bpy.context.view_layer.update()
+    for obj in bpy.data.objects:
+        if obj.name.startswith('Living art'):
+            rot=Matrix.Translation(point(9.27,10.822,0)) @ Matrix.Rotation(math.pi,4,'Z')
+            obj.matrix_world=rot @ Matrix.Translation(-point(4.028,10.524,0)) @ obj.matrix_world
+        if obj.name.startswith('Lounge '):
+            obj.location+=Vector((.365,-2.427,0))
+else:
+    box('Media niche timber display books',(9.352,9.451,11.991,12.145,.550,.615),paper,.003)
+    cylinder('Media niche short vessel',9.404,9.644,.615,.057,.134,ceramic_blue)
 
 # A fitted entry cabinet puts a solid face and an oak drop niche at the front door.
 box('Entry storage body',(9.643,10.630,entry_face+.026,6.478,.188,2.416),pale_oak,.008)
@@ -1250,7 +1373,9 @@ assert bearing_snapshot==(tuple(wall.location),tuple(tuple(v.co) for v in wall.d
 scene['scheme']='Italian minimalism with a mineral greige base, pale oak and sea-salt blue cabinetry accents'
 scene['kitchenNorthWindow']='Confirmed by owner; opening width and sill height are provisional'
 scene['masterSouthWindow']='Original plan span; model sill 650 mm and frame division provisional'
-scene['laundryLocation']='Two COLMO front-loaders with a center drawer stack. Verify appliance tolerances and plumbing.'
+scene['layout']=layout
+scene['laundryLocation']=('Central utility bay, stacked dryer over washer. Verify kit, drainage, power and ventilation.' if west
+                          else 'Two COLMO front-loaders with a center drawer stack. Verify appliance tolerances and plumbing.')
 scene['kitchenAppliances']='COLMO CRBUS521-C3 cross-door size reference and JSQ30-CSE316-HS1 wall-mounted gas heater concept'
 scene['doorFrameHeightM']=2.35
 scene['partitionChange']='+420 mm east, conceptual and subject to wall verification'
@@ -1267,13 +1392,12 @@ scene['reclinerExtendedReferenceM']=1.65
 scene['studyDoorClearM']=round(5.459-4.542,2)
 scene['kitchenDoorClearM']=round(8.593-7.474,2)
 scene['kitchenParking']='Stack at the dining side of the existing right return, before the entry jamb'
-args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 draft='--draft' in args
 render_only=next((arg.split('=',1)[1].split(',') for arg in args if arg.startswith('--view=')),None)
 render_selected=next((arg.split('=',1)[1].split(',') for arg in args if arg.startswith('--render=')),None)
 bpy.context.preferences.filepaths.save_version=0
 if not draft and not render_only:
-    bpy.ops.export_scene.gltf(filepath=str(OUT/'island-layout-raw.glb'),export_format='GLB',
+    bpy.ops.export_scene.gltf(filepath=str(OUT/(layout+'-raw.glb')),export_format='GLB',
                              export_extras=True,export_cameras=False,export_lights=False,
                              use_visible=False,export_apply=True)
 
@@ -1324,7 +1448,7 @@ for cloth in [fabric,fog_blue,fog_light,soft_white,rug_weave,recliner_fabric,out
 for finish in [bone,bath_tile,wet_tile,plaster]:
     microtexture(finish,72,.0008)
 if not draft and not render_only:
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'home-21101-island-layout.blend'))
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/('home-21101-'+layout+'.blend')))
 
 if '--model-only' in args:
     sys.exit(0)
@@ -1371,8 +1495,14 @@ area('North guest daylight',(2.55,1.153,1.56),(2.40,3.60,.80),140,1.52,1.10,day)
 area('North guest ceiling bounce',(2.60,2.61,2.70),(2.19,3.40,.72),67,1.45,1.61,warm)
 area('South guest daylight',(11.28,12.08,1.29),(11.08,10.12,.70),173,1.65,1.35,day)
 area('South guest ceiling bounce',(11.23,9.94,2.68),(11.19,10.48,.70),62,1.34,1.40,warm)
-area('Warm lounge lamp',(4.34,9.67,1.362),(4.53,10.20,.66),18,.14,.12,(1,.88,.76))
-area('Media warm niche wash',(9.37,10.91,1.93),(9.15,10.91,.91),23,2.20,.16,warm)
+if west:
+    area('Warm lounge lamp',(4.705,12.079,1.362),(4.74,11.68,.66),14,.14,.12,(1,.88,.76))
+    area('Media soft wash',(4.59,10.73,2.68),(4.05,10.74,.76),42,.25,2.18,warm)
+    area('Utility task wash',(9.565,7.47,2.26),(10.3,7.47,.95),39,.38,1.32,warm)
+    area('Sideboard countertop wash',(3.706,7.30,1.337),(3.762,7.30,.95),8,.06,1.31,warm)
+else:
+    area('Warm lounge lamp',(4.34,9.67,1.362),(4.53,10.20,.66),18,.14,.12,(1,.88,.76))
+    area('Media warm niche wash',(9.37,10.91,1.93),(9.15,10.91,.91),23,2.20,.16,warm)
 area('Master fill',(2.65,9.7,2.73),(2.03,10.83,.75),86,1.95,1.55,warm)
 area('Terrace soft sky',(7.56,17.96,5.72),(7.59,13.08,.35),740,7.6,5.2,day)
 bpy.ops.object.light_add(type='SUN',rotation=(math.radians(32),math.radians(-26),math.radians(-30)))
@@ -1440,6 +1570,17 @@ views={
     '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
     '27-kitchen-appliances':((7.96,5.25,1.55),(8.04,2.42,1.26),14),
 }
+if west:
+    views.update({
+        '01-island-and-doors':((5.19,10.43,1.62),(6.69,6.2,1.07),22),
+        '06-laundry':((5.51,7.53,1.32),(3.91,7.30,1.221),19),
+        '07-tv-hidden-door':((8.89,9.41,1.63),(4.05,9.55,1.28),26),
+        '08-tv-hidden-door-open':((8.89,9.41,1.63),(4.05,9.55,1.28),26),
+        '09-laundry-detail':((8.356,7.47,1.22),(9.97,7.47,1.12),18),
+        '10-utility-store':((9.52,7.44,1.22),(10.4,7.44,1.22),15),
+        '15-living-room':((6.91,7.47,1.652),(6.72,10.899,1.046),16),
+    })
+
 def swing_about(obj, pivot, angle):
     obj.matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(angle,4,'Z') @ Matrix.Translation(-pivot) @ obj.matrix_world
 
@@ -1452,14 +1593,19 @@ for name,(location,target,lens) in views.items():
     for part,matrix in master_door_closed_matrices:
         part.matrix_world=matrix
     hidden_leaf.matrix_world=hidden_leaf_closed
-    utility_hinge.rotation_euler.z=math.pi/2 if name=='10-utility-store' else 0
+    if west:
+        master_hinge.rotation_euler.z=math.radians(master_hinge['openAngleDegrees']) if name=='08-tv-hidden-door-open' else 0
+        opened=name in ('09-laundry-detail','10-utility-store')
+        utility_hinge.location=point(tv_face+.039-utility_hinge['slideOutM']*opened,7.128-utility_hinge['slideNorthM']*opened,0)
+    else:
+        utility_hinge.rotation_euler.z=math.pi/2 if name=='10-utility-store' else 0
     guest_door_pivot.rotation_euler.z=math.radians(-90) if name in ('16-north-guest','24-north-guest-doorway') else 0
     guest_mirror_pivot.rotation_euler.z=math.radians(-106) if name=='26-guest-vanity-open' else 0
     master_mirror_pivot.rotation_euler.z=math.radians(92) if name=='25-master-dressing-open' else 0
     if name=='23-master-door':
         for obj in master_door_parts:
             swing_about(obj,point(2.841,8.181,0),math.radians(78))
-    if name=='08-tv-hidden-door-open':
+    if not west and name=='08-tv-hidden-door-open':
         swing_about(hidden_leaf,point(tv_face+.024,9.312,0),-math.pi/2)
     outside_view=name in ('18-south-terrace','20-whole-home')
     bpy.data.objects['South daylight'].data.energy=0 if outside_view else 570
@@ -1486,6 +1632,9 @@ for name,(location,target,lens) in views.items():
                 obj.hide_render=True
         cam.data.type='ORTHO'
         cam.data.ortho_scale=3.40
+    elif west and name=='10-utility-store':
+        cam.data.type='ORTHO'
+        cam.data.ortho_scale=2.47
     elif name=='20-whole-home':
         bpy.data.objects['Render ceiling'].hide_render=True
         cam.data.type='ORTHO'
@@ -1500,7 +1649,10 @@ for name,(location,target,lens) in views.items():
     scene.camera=cam
     scene.render.resolution_x=1125 if name in ('06-laundry','09-laundry-detail','10-utility-store','11-master-bath','13-guest-vanity') else 1800
     scene.render.resolution_y=1540 if name=='20-whole-home' else 1125
-    scene.render.filepath=str(OUT/(name+('-draft' if draft else '')+'.png'))
+    if west and name=='10-utility-store':
+        scene.render.resolution_x=940
+        scene.render.resolution_y=1490
+    scene.render.filepath=str(OUT/(('west-' if west else '')+name+('-draft' if draft else '')+'.png'))
     bpy.ops.render.render(write_still=True)
 
 

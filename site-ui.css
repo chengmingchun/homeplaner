@@ -64,3 +64,34 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .control { transition: none; }
 }
+
+.layout-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #eef2f3;
+  gap: 2px;
+}
+.layout-switch :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.layout-switch :where(button,a):hover { background: #dbe6ec; }
+.layout-switch :is([aria-pressed="true"],[aria-current="page"]) {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 5px #26383e24;
+}
