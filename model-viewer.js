@@ -37,7 +37,12 @@ function updateUrl(){
  if($('view').value==='home')url.searchParams.delete('view');
  else url.searchParams.set('view',$('view').value);
  history.replaceState(null,'',url);
- $('gallery').href='renders.html'+url.search;
+ const pair={utility:'store',storage:'store',laundry:'westwall',island:'dining',media:layout==='west'?'westwall':'eastwall'};
+ const gallery=new URL('renders.html',location.href);
+ gallery.search=url.search;
+ gallery.searchParams.set('pair',pair[$('view').value]||'living');
+
+ $('gallery').href=gallery;
 }
 // Move the utility panel clear of the wall before sliding. Reverse the path on closing.
 let doorFrame,doorProgress=0;
@@ -68,11 +73,21 @@ function moveDoors(view,open,animate){
 }
 function setRoomDoors(view,open=view==='utility'||view==='storage',animate=false){
  const west=layout==='west';
- const elevation=west&&['storage','utility','media','laundry'].includes(view);
+ const section=view==='storage';
+ ground.visible=!section;
+ if(root)root.traverse(o=>{
+  if(!o.isMesh)return;
+  if(!section){o.visible=true;return;}
+  const side=cabinetSide==='north'?/^Utility_(North|refill)/:/^Utility_South/;
+  o.visible=!!o.userData.utilityDisplay&&(cabinetSide==='all'||side.test(o.name));
+ });
+ for(const id of ['walls','kitchen-door','study-door'])$(id).hidden=section||(!root&&id!=='walls');
+ for(const btn of cabinetButtons)btn.hidden=!section;
+ const elevation=section||view==='utility'||(west&&['media','laundry'].includes(view));
  detailLight.intensity=elevation ? .82 : 0;
  detailLight.position.set(['storage','utility'].includes(view)?-5:5,2,1);
  const button=$('room-door');
- button.hidden=!west||!['utility','media','master'].includes(view);
+ button.hidden=view!=='utility'&&!(west&&['media','master'].includes(view));
  if(!button.hidden){
   button.textContent=(open?'关上':'打开')+(view==='utility'?'八百库':'主卧门');
   button.setAttribute('aria-pressed',String(open));
@@ -81,7 +96,7 @@ function setRoomDoors(view,open=view==='utility'||view==='storage',animate=false
  if(northwestDoor)northwestDoor.rotation.y=view==='northwest'?THREE.MathUtils.degToRad(northwestDoor.userData.openAngleDegrees):0;
  moveDoors(view,open,animate);
 }
-function home(){setRoomDoors('home');controls.minDistance=2;camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
+function home(){cabinetSide='all';setRoomDoors('home');controls.minDistance=2;camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
 const focusAreas={
  living:[6.67,9.58,1.7,16,3.1,9.6,.44,7.54],
  north:[4.7,3,2,8,7,8],
@@ -94,7 +109,7 @@ const focusAreas={
  dressing:[1.31,8.49,2.9,5.3,2.1,4.1,.94],
  entry:[9.68,6.27,-3.15,3.5,-4.4,4.8,1.12],
  terrace:[7.22,14.02,4.7,6.8,5.3,7.1,.66],
- utility:[9.76,7.47,-3.7,3.35,-.1,4.0,.98],
+ utility:[9.78,7.46,-1.27,.018,0,3.47,1.18,2.58],
  media:[9.22,9.18,-3.38,1.18,-.65,8.15,1.16],
  laundry:[4.08,7.30,.92,0,0,3.18,1.14],
  island:[6.60,6.25,-3.6,8.5,9.6,8.4,.62],
@@ -104,14 +119,28 @@ const focusAreas={
 const westViews={
  // The last value constrains the width on tall phone screens.
  media:[4.06,9.515,.97,0,0,3.85,1.37,6.58],
- utility:[9.78,7.46,-1.27,.018,0,3.47,1.18,2.58],
- storage:[10.11,7.435,-.565,.01,0,3.36,1.19,1.91],
+
  laundry:[3.887,7.3,1.10,.02,.058,3.64,1.267,2.69]
+};
+// This cutaway uses the cabinet meshes from the current layout. The views through
+// the opening and across each return stay independent of the wall-height switch.
+const cabinetButtons=document.querySelectorAll('[data-cabinet]');
+const cabinetViews={
+ all:[10.015,7.43,-2.7,1.98,.52,3.91,1.19,2.54],
+ north:[9.796,6.874,.016,.03,.601,3.51,1.185,1.72],
+ south:[9.796,7.985,.016,.03,-.601,3.51,1.185,1.72]
+};
+let cabinetSide='all';
+for(const button of cabinetButtons)button.onclick=()=>{
+ cabinetSide=button.dataset.cabinet;
+ focus('storage');
 };
 function focus(view){
  if(view==='home'){home();return;}
  setRoomDoors(view);
- const close=layout==='west'?westViews[view]:null;
+ if(view!=='storage')cabinetSide='all';
+ for(const button of cabinetButtons)button.setAttribute('aria-pressed',String(cabinetSide===button.dataset.cabinet));
+ const close=view==='storage'?cabinetViews[cabinetSide]:view==='utility'?focusAreas.utility:layout==='west'?westViews[view]:null;
  controls.minDistance=close ? .25 : view==='laundry' ? .75 : 2;
  camera.zoom=1;
  if(view==='top'){
@@ -128,8 +157,8 @@ function focus(view){
 }
 function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
 const paths={
- west:'./models/island-layout/west-layout.glb?v=west-1',
- classic:'./models/island-layout/island-layout.glb?v=ledger-kitchen-1'
+ west:'./models/island-layout/west-layout.glb?v=warm-2',
+ classic:'./models/island-layout/island-layout.glb?v=warm-2'
 };
 const doors=[['kitchen-door','Kitchen','厨房门'],['study-door','Study','电竞间门']];
 function syncDoors(){
@@ -158,9 +187,8 @@ function syncLabels(west){
  $('old-note').hidden=west;
  $('view-media').textContent=west?'电视墙与主卧暗门':'电视墙与弧角玄关';
  $('view-laundry').textContent=west?'餐边柜':'洗烘餐边柜';
- $('view-utility').textContent=west?'八百库移门':'八百库（开门）';
- const storage=$('view-storage');
- storage.hidden=storage.disabled=!west;
+ $('view-utility').textContent='八百库移门';
+ $('view-storage').textContent='八百库剖视';
  for(const button of switches)button.setAttribute('aria-pressed',String(button.dataset.layout===layout));
 }
 async function chooseLayout(next){
@@ -203,11 +231,11 @@ async function chooseLayout(next){
   syncLabels(layout==='west');
   syncDoors();
   const requested=first?params.get('view'):$('view').value;
-  const view=requested==='storage'&&layout==='classic'?'utility':requested;
+  const view=requested;
   $('view').value=Array.from(options).some(o=>o.value===view)?view:'home';
   setCut();
   // Keep the user's orbit, zoom and pan for a direct comparison of the same space.
-  if(first||['media','utility','storage','laundry'].includes(requested))focus($('view').value);
+  if(first||['media','utility','laundry'].includes(requested))focus($('view').value);
   else setRoomDoors($('view').value);
   updateUrl();
   $('loading').classList.add('hidden');

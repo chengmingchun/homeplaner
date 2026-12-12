@@ -4,7 +4,7 @@
 
 - 手机单指旋转、双指缩放和平移。电脑拖动旋转、滚轮缩放、右键平移。
 - 下拉切换全屋、俯视和局部视角。默认使用完整墙高，可切换低墙查看，也可独立开合厨房门与电竞间门。
-- [装修效果图](https://chengmingchun.github.io/homeplaner/renders.html)按空间展示同一模型渲染的 27 个视角。
+- [装修效果图](https://chengmingchun.github.io/homeplaner/renders.html)提供 5 组同机位对比，两版各有 27 个全屋相册视角。
 
 - [装修台账](https://chengmingchun.github.io/homeplaner/budget.html)支持编辑开支、记录已付款、调整控制目标、浏览器保存及 CSV 导出。
 - [可审计预算主账](ledger/README.md)存储结构化预算、品牌报价证据索引及修改规则。网页首次无本地数据时会加载 GitHub 公共快照；网页修改**不会自动提交 GitHub**，需导出后同步。
@@ -13,8 +13,10 @@
 
 网页模型、Blender 文件和效果图位于 [models/island-layout](models/island-layout/)。厨房保留北窗，U 型柜按洗切、烹饪和收纳分区，冰箱柜接到门边，浅柜连到墙端咖啡台。电竞间沿西墙设置一字桌、双屏和主机屏，北窗边放土豆沙发。主卫的浴缸和淋浴位共用玻璃湿区，马桶靠北墙朝南，浅洗手台沿东墙靠门布置。马桶排水位置待复尺。次卫外置台盆下方保留扫地机器人位。玄关保留浅木开放格，餐岛由备餐岛和低台组成。
 
-- [新版 · 主卧电视墙](https://chengmingchun.github.io/homeplaner/?layout=west&view=media)采用齐平暗门，向主卧内开。沙发转向西侧，贵妃位仍靠南。主卫东侧的餐边柜改作餐具抽屉和酒柜。[八百库](https://chengmingchun.github.io/homeplaner/?layout=west&view=storage)居中下洗上烘，两侧设可调层板。入口向外错位再往北平移，保留原墙洞，按从过道装取衣物考虑。模型中的叠放件仅示意，须复核实际型号配套件、进排水、防水、通风、电源、开门和检修空间。
+- [新版 · 主卧电视墙](https://chengmingchun.github.io/homeplaner/?layout=west&view=media)采用齐平暗门，向主卧内开。沙发转向西侧，贵妃位仍靠南。主卫东侧的餐边柜改作餐具抽屉和酒柜。[八百库](https://chengmingchun.github.io/homeplaner/?layout=west&view=storage)居中下洗上烘，两旁保留可调层板。入口向外错位再往北平移，保留原墙洞，按从过道装取衣物考虑。模型中的叠放件仅示意，须复核实际型号配套件、进排水、防水、通风、电源、开门和检修空间。
 - [旧版 · 次卧电视墙](https://chengmingchun.github.io/homeplaner/?layout=classic&view=media)保留东侧一体电视柜与弧角玄关，餐边柜下并排放洗烘，中间为窄抽屉，八百库专用收纳。
+- 两版均做[三面收纳](https://chengmingchun.github.io/homeplaner/renders.html?pair=store#compare)。左墙放洗护用品，右墙收毛巾和备用布草，各有上柜、腰部取物格和浅抽屉。侧柜按约 268 毫米深预排。三维页面的“八百库剖视”可分别查看左右柜，家政移门向外错位后平移收起。
+- 餐岛、餐椅与吊灯一起向北移约 340 毫米，餐椅收进桌下。酒具格加玻璃门，衣柜上方封到顶，床和沙发下采用内缩封底。以上尺寸为模型建议，需现场复尺。
 - Blender 4.5 在项目根目录运行 `blender -b -P models/island-layout/build_layout.py -- --west` 生成新版源文件、原始 GLB 和效果图。新版文件名包含 `west`，旧版构建省略 `--west`。网页使用的 `west-layout.glb` 由 `west-layout-raw.glb` 经 glTF Transform 的 `dedup` 和 `prune` 依次处理得到。发布时仅跟踪优化后的 GLB。
 
 厨房冰箱位按 COLMO CRBUS521-C3 十字四门机身（宽 833、深 595、高 1910 毫米）预演。燃气热水器以一侧石材挡片遮挡视线，机身朝厨房开放，型号参照 COLMO JSQ30-CSE316-HS1。具体烟道、给排气和安装点位待燃气公司及厂家现场核验。洗烘尺寸按机位包络预留。

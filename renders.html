@@ -5,36 +5,138 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f2ec">
   <link rel="icon" href="data:,"><title>装修效果图 · 2-21101</title>
-  <link rel="stylesheet" href="site-ui.css?v=west-1">
+  <link rel="stylesheet" href="site-ui.css?v=warm-2">
   <style>
-    :root{font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#2c3438;background:#f5f2ec}
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#283a40;background:#f6f4ee}
     *{box-sizing:border-box}
-    body{margin:0}
-    a{color:inherit}
-    a:focus-visible{outline:3px solid #658296;outline-offset:3px}
-    header{background:#fdfaf5;border-bottom:1px solid #ded7cb}
-    .top,main{width:min(1160px,calc(100% - 40px));margin:auto}
-    .top{min-height:88px;display:flex;gap:16px;align-items:center;justify-content:space-between}
-    h1{font-size:clamp(22px,4vw,32px);margin:0}
-
-    .plans{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:14px}
-    .card.detail img{object-fit:contain;background:#eeeae2}
-    nav{display:flex;gap:8px 20px;flex-wrap:wrap;padding:21px 0 7px}
-    nav a{padding:5px 0;color:#456273;text-underline-offset:5px}
-    section{margin:27px 0 44px;scroll-margin:20px}
-    h2{font-size:20px;font-weight:650;margin:0 0 14px}
+    body,h1,h2,figure{margin:0}
+    a{color:inherit;text-decoration:none}
+    :focus-visible{outline:3px solid #658296;outline-offset:3px}
+    header{background:#fdfbf7;border-bottom:1px solid #e2ded5}
+    .top,main{width:min(1240px,calc(100% - 64px));margin:auto}
+    .top,.section-heading,.caption,.viewer-bar,.plans{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .top{min-height:78px}
+    h1{font-size:clamp(20px,3vw,26px);letter-spacing:.02em}
+    h2{font-size:clamp(18px,3vw,22px);font-weight:650;line-height:1.4}
+    .section-heading a,nav a{padding:10px 0;color:var(--accent);font-size:14px}
+    .section-heading a:hover,nav a:hover{text-decoration:underline;text-underline-offset:5px}
+    section,#album{scroll-margin:16px}
+    #compare{margin:24px 0 34px}
+    .storage-note{font-size:13px;line-height:1.7;color:var(--muted);margin:12px 0 0}
+    .storage-note a{color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+    .views{display:flex;gap:28px;border-bottom:1px solid #d7d5cd;margin:4px 0 18px}
+    .views button{border:0;background:none;color:#5b676a;font-size:15px;cursor:pointer;padding:12px 2px;border-bottom:3px solid transparent;white-space:nowrap}
+    .views button[aria-pressed=true]{border-bottom-color:var(--accent);font-weight:650;color:var(--accent)}
+    .views button:hover{color:var(--accent)}
+    .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .pair a,.card{min-width:0;overflow:hidden;background:#fdfbf7;border:1px solid #e2ded5;border-radius:12px;display:block;cursor:zoom-in}
+    .pair a:hover,.card:hover{border-color:#7e98a8}
+    .caption{justify-content:flex-start;gap:10px;padding:12px 16px;color:#455559;font-size:14px}
+    .caption strong{font-size:15px;color:var(--accent);font-weight:650}
+    .caption svg{margin-left:auto;width:19px;height:19px;color:var(--muted)}
+    .mobile-switch{display:none}
+    img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#ebe7de}
+    .pair img[src*="-store.png"]{aspect-ratio:1.25;background:#b7b5b4}
+    #album{border-top:1px solid #d7d5cd;padding-top:26px}
+    .plans{justify-content:flex-start;gap:14px;font-size:14px}
+    .plans h2{margin-right:8px}
+    #plan-label{color:var(--muted);font-weight:500}
+    nav{display:flex;gap:0 24px;flex-wrap:wrap;padding:12px 0 0}
+    #album section{margin:20px 0 44px}
+    #album section h2{font-size:18px;margin-bottom:14px}
     .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
-    .card{min-width:0;background:#fdfaf5;border:1px solid #dcd6ca;border-radius:8px;overflow:hidden;text-decoration:none;display:block}
-    .card:hover{border-color:#7e98a8}
-    img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#e1dcd3}
-    .card span{display:block;padding:12px 14px}
-    @media(max-width:590px){.top,main{width:calc(100% - 28px)}.top{min-height:72px}section{margin-bottom:34px}}
+    .card span{display:block;padding:12px 14px;font-size:14px}
+    dialog{border:0;padding:0;background:#fdfbf7;border-radius:14px;width:min(1580px,96vw);max-width:none;max-height:96vh;max-height:96dvh;color:inherit}
+    dialog::backdrop{background:#10191dcc}
+    body:has(dialog[open]){overflow:hidden}
+    .viewer-bar{padding:10px 16px;flex-wrap:wrap}
+    .viewer-bar strong{font-size:15px;margin-right:auto}
+    .viewer-bar a{font-size:14px;color:var(--accent);padding:10px 4px}
+    dialog img{aspect-ratio:auto;height:min(60vw,calc(96vh - 76px));height:min(60vw,calc(96dvh - 76px));background:#edeae2}
+    @media(max-width:760px){
+      .top,main{width:calc(100% - 28px)}
+      .top{min-height:68px;gap:6px}
+      .top .control{padding:7px 10px;min-height:40px;font-size:12px}
+      .site-actions{gap:6px}
+      #compare{margin:14px 0 24px}
+      .views{justify-content:space-between;gap:0;margin:0 0 14px}
+      .views button{padding:10px 2px;font-size:14px}
+      .pair{grid-template-columns:minmax(0,1fr)}
+      .pair img[src*="-store.png"]{aspect-ratio:1}
+      .pair a:not([aria-current=true]){display:none}
+      .caption{font-size:13px;padding:10px 12px}
+      .caption strong{font-size:14px}
+      .mobile-switch{display:flex;width:100%;margin-bottom:10px}
+      .mobile-switch button{flex:1}
+      #album{padding-top:20px}
+      .plans{flex-wrap:wrap;justify-content:space-between;gap:8px}
+      #plan-label{flex-basis:100%;font-size:13px}
+      .plans .layout-switch a{min-height:35px}
+      nav{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+      nav a{padding:9px 0;font-size:14px}
+      #album section{margin:18px 0 30px}
+      .photos{gap:12px}
+      .viewer-bar{padding:8px;gap:6px}
+      .viewer-bar .layout-switch button{padding:5px 10px}
+      .viewer-bar a,.viewer-bar strong{font-size:13px}
+      .viewer-bar .control{padding:6px 8px;font-size:13px}
+    }
+    @media(max-width:510px){
+      .views span{display:none}
+      .viewer-bar strong{flex-basis:100%;margin:3px 0 0 4px}
+      .viewer-bar .layout-switch{margin-right:auto}
+      dialog img{height:min(80vw,calc(96dvh - 100px))}
+    }
+    @media(max-width:360px){.top .control{padding:6px}.top h1{font-size:18px}}
   </style>
 </head>
 <body>
 <header><div class="top"><h1>装修效果图</h1><div class="site-actions"><a class="control" id="model" href="./">三维模型</a><a class="control control--primary" href="budget.html">装修台账</a></div></div></header>
 <main>
+<section id="compare" aria-labelledby="compare-title">
+  <div class="section-heading">
+    <h2 id="compare-title">同机位对比</h2>
+    <a href="#album">全屋相册 ↓</a>
+  </div>
+  <div class="views" role="group" aria-label="选择对比视角">
+    <button type="button" data-pair="living">客厅<span>全景</span></button>
+    <button type="button" data-pair="westwall">主卧<span>侧</span>墙</button>
+    <button type="button" data-pair="eastwall">次卧<span>侧</span>墙</button>
+    <button type="button" data-pair="store">八百库<span>剖视</span></button>
+    <button type="button" data-pair="dining">餐岛<span>与厨房</span></button>
+  </div>
+  <div class="layout-switch mobile-switch" role="group" aria-label="切换对比方案">
+    <button type="button" data-preview="west">新版</button>
+    <button type="button" data-preview="classic">旧版</button>
+  </div>
+  <div class="pair" aria-live="polite">
+    <a data-side="west">
+      <img alt="" fetchpriority="high">
+      <span class="caption"><strong>新版</strong><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8m-4-4v8"/></svg></span>
+    </a>
+    <a data-side="classic">
+      <img alt="" fetchpriority="high">
+      <span class="caption"><strong>旧版</strong><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8m-4-4v8"/></svg></span>
+    </a>
+  </div>
+  <p class="storage-note" hidden>两侧浅柜按约 27 厘米深预排。新版需站在门外取放衣物，排水和开门空间待复尺。<a id="see-storage" href="./?view=storage">转动模型看左右柜</a></p>
+</section>
+<dialog aria-labelledby="viewer-title">
+  <div class="viewer-bar">
+    <strong id="viewer-title"></strong>
+    <div class="layout-switch" role="group" aria-label="切换大图方案">
+      <button type="button" data-zoom="west">新版</button>
+      <button type="button" data-zoom="classic">旧版</button>
+    </div>
+    <a id="original" target="_blank" rel="noopener">查看原图 ↗</a>
+    <button type="button" class="control" id="close">关闭</button>
+  </div>
+  <img alt="">
+</dialog>
+
+<div id="album">
 <div class="plans">
+  <h2>全屋相册</h2>
   <div class="layout-switch" role="group" aria-label="切换户型方案">
     <a href="?layout=west" data-layout="west">新版</a>
     <a href="?layout=classic" data-layout="classic">旧版</a>
@@ -48,81 +150,167 @@
   <a href="#service">卫浴与收纳</a>
   <a href="#overview">玄关、露台与全屋</a>
 </nav>
+<div id="rooms"></div>
+<template id="gallery-template">
 <section id="living">
   <h2>客餐厅与厨房</h2>
   <div class="photos">
-    <a class="card" data-west="客厅与西侧电视墙" href="models/island-layout/15-living-room.png?v=ledger-kitchen-1"><img src="models/island-layout/15-living-room.png?v=ledger-kitchen-1" alt="客厅整体效果图" loading="eager" decoding="async"><span>客厅与单人躺椅</span></a>
-    <a class="card" data-west="" href="models/island-layout/01-island-and-doors.png?v=ledger-kitchen-1"><img src="models/island-layout/01-island-and-doors.png?v=ledger-kitchen-1" alt="岛台与餐桌效果图" loading="lazy" decoding="async"><span>岛台与餐桌</span></a>
-    <a class="card" data-west="" href="models/island-layout/12-wall-wrap.png?v=ledger-kitchen-1"><img src="models/island-layout/12-wall-wrap.png?v=ledger-kitchen-1" alt="墙端咖啡柜效果图" loading="lazy" decoding="async"><span>墙端咖啡柜</span></a>
-    <a class="card" href="models/island-layout/05-kitchen-north-window.png?v=ledger-kitchen-1"><img src="models/island-layout/05-kitchen-north-window.png?v=ledger-kitchen-1" alt="U 型厨房与北窗效果图" loading="lazy" decoding="async"><span>U 型厨房与北窗</span></a>
-    <a class="card" href="models/island-layout/27-kitchen-appliances.png?v=ledger-kitchen-1"><img src="models/island-layout/27-kitchen-appliances.png?v=ledger-kitchen-1" alt="U 型厨房、通顶冰箱柜与侧挡热水器" loading="lazy" decoding="async"><span>U 型厨房与家电</span></a>
-    <a class="card" href="models/island-layout/04-kitchen-door-closed.png?v=ledger-kitchen-1"><img src="models/island-layout/04-kitchen-door-closed.png?v=ledger-kitchen-1" alt="双推拉门关闭效果图" loading="lazy" decoding="async"><span>双推拉门关闭</span></a>
-    <a class="card" data-west="主卧隐形门与电视墙" href="models/island-layout/07-tv-hidden-door.png?v=ledger-kitchen-1"><img src="models/island-layout/07-tv-hidden-door.png?v=ledger-kitchen-1" alt="电视墙、八百库暗门和弧角玄关一体效果图" loading="lazy" decoding="async"><span>电视墙与弧角玄关</span></a>
-    <a class="card" data-west="主卧隐形门打开" href="models/island-layout/08-tv-hidden-door-open.png?v=ledger-kitchen-1"><img src="models/island-layout/08-tv-hidden-door-open.png?v=ledger-kitchen-1" alt="次卧隐形门打开效果图" loading="lazy" decoding="async"><span>次卧隐形门打开</span></a>
+    <a class="card" data-west="客厅与西侧电视墙" href="models/island-layout/15-living-room.png?v=warm-2"><img alt="客厅整体效果图" loading="lazy" decoding="async"><span>客厅与单人躺椅</span></a>
+    <a class="card" data-west="" href="models/island-layout/01-island-and-doors.png?v=warm-2"><img alt="岛台与餐桌效果图" loading="lazy" decoding="async"><span>岛台与餐桌</span></a>
+    <a class="card" data-west="" href="models/island-layout/12-wall-wrap.png?v=warm-2"><img alt="墙端咖啡柜效果图" loading="lazy" decoding="async"><span>墙端咖啡柜</span></a>
+    <a class="card" href="models/island-layout/05-kitchen-north-window.png?v=warm-2"><img alt="U 型厨房与北窗效果图" loading="lazy" decoding="async"><span>U 型厨房与北窗</span></a>
+    <a class="card" href="models/island-layout/27-kitchen-appliances.png?v=warm-2"><img alt="U 型厨房、通顶冰箱柜与侧挡热水器" loading="lazy" decoding="async"><span>U 型厨房与家电</span></a>
+    <a class="card" href="models/island-layout/04-kitchen-door-closed.png?v=warm-2"><img alt="双推拉门关闭效果图" loading="lazy" decoding="async"><span>双推拉门关闭</span></a>
+    <a class="card" data-west="主卧隐形门与电视墙" href="models/island-layout/07-tv-hidden-door.png?v=warm-2"><img alt="电视墙、八百库暗门和弧角玄关一体效果图" loading="lazy" decoding="async"><span>电视墙与弧角玄关</span></a>
+    <a class="card" data-west="主卧隐形门打开" href="models/island-layout/08-tv-hidden-door-open.png?v=warm-2"><img alt="次卧隐形门打开效果图" loading="lazy" decoding="async"><span>次卧隐形门打开</span></a>
   </div>
 </section>
 <section id="private">
   <h2>卧室与电竞间</h2>
   <div class="photos">
-    <a class="card" data-west="" href="models/island-layout/03-master-bedroom.png?v=sea-salt-1"><img src="models/island-layout/03-master-bedroom.png?v=sea-salt-1" alt="主卧与带窗台的南向外窗" loading="lazy" decoding="async"><span>主卧南窗</span></a>
-    <a class="card" href="models/island-layout/21-master-dressing.png?v=sea-salt-1"><img src="models/island-layout/21-master-dressing.png?v=sea-salt-1" alt="主卧梳妆台效果图" loading="lazy" decoding="async"><span>主卧梳妆台</span></a>
-    <a class="card" href="models/island-layout/25-master-dressing-open.png?v=sea-salt-1"><img src="models/island-layout/25-master-dressing-open.png?v=sea-salt-1" alt="主卧梳妆镜侧开后朝向坐凳" loading="lazy" decoding="async"><span>主卧侧开梳妆镜</span></a>
-    <a class="card" href="models/island-layout/16-north-guest.png?v=sea-salt-1"><img src="models/island-layout/16-north-guest.png?v=sea-salt-1" alt="西北次卧效果图" loading="lazy" decoding="async"><span>西北次卧</span></a>
-    <a class="card" href="models/island-layout/24-north-guest-doorway.png?v=sea-salt-1"><img src="models/island-layout/24-north-guest-doorway.png?v=sea-salt-1" alt="从西北次卧开门看向次卫外洗手台" loading="lazy" decoding="async"><span>西北次卧开门视线</span></a>
-    <a class="card" href="models/island-layout/17-southeast-guest.png?v=sea-salt-1"><img src="models/island-layout/17-southeast-guest.png?v=sea-salt-1" alt="东南次卧效果图" loading="lazy" decoding="async"><span>东南次卧</span></a>
-    <a class="card" href="models/island-layout/02-office.png?v=sea-salt-1"><img src="models/island-layout/02-office.png?v=sea-salt-1" alt="三屏电竞与办公效果图" loading="lazy" decoding="async"><span>三屏电竞与办公</span></a>
+    <a class="card" data-west="" href="models/island-layout/03-master-bedroom.png?v=warm-2"><img alt="主卧与带窗台的南向外窗" loading="lazy" decoding="async"><span>主卧南窗</span></a>
+    <a class="card" href="models/island-layout/21-master-dressing.png?v=warm-2"><img alt="主卧梳妆台效果图" loading="lazy" decoding="async"><span>主卧梳妆台</span></a>
+    <a class="card" href="models/island-layout/25-master-dressing-open.png?v=warm-2"><img alt="主卧梳妆镜侧开后朝向坐凳" loading="lazy" decoding="async"><span>主卧侧开梳妆镜</span></a>
+    <a class="card" href="models/island-layout/16-north-guest.png?v=warm-2"><img alt="西北次卧效果图" loading="lazy" decoding="async"><span>西北次卧</span></a>
+    <a class="card" href="models/island-layout/24-north-guest-doorway.png?v=warm-2"><img alt="从西北次卧开门看向次卫外洗手台" loading="lazy" decoding="async"><span>西北次卧开门视线</span></a>
+    <a class="card" href="models/island-layout/17-southeast-guest.png?v=warm-2"><img alt="东南次卧效果图" loading="lazy" decoding="async"><span>东南次卧</span></a>
+    <a class="card" href="models/island-layout/02-office.png?v=warm-2"><img alt="三屏电竞与办公效果图" loading="lazy" decoding="async"><span>三屏电竞与办公</span></a>
   </div>
 </section>
 <section id="service">
   <h2>卫浴与收纳</h2>
   <div class="photos">
-    <a class="card" href="models/island-layout/11-master-bath.png?v=sea-salt-1"><img src="models/island-layout/11-master-bath.png?v=sea-salt-1" alt="主卫效果图" loading="lazy" decoding="async"><span>主卫</span></a>
-    <a class="card" data-west="" href="models/island-layout/23-master-door.png?v=sea-salt-1"><img src="models/island-layout/23-master-door.png?v=sea-salt-1" alt="主卫新门位与开向效果图" loading="lazy" decoding="async"><span>主卫新门位与开向</span></a>
-    <a class="card" href="models/island-layout/14-master-bath-plan.png?v=sea-salt-1"><img src="models/island-layout/14-master-bath-plan.png?v=sea-salt-1" alt="主卫俯视效果图" loading="lazy" decoding="async"><span>主卫俯视</span></a>
-    <a class="card" href="models/island-layout/22-common-bath.png?v=sea-salt-1"><img src="models/island-layout/22-common-bath.png?v=sea-salt-1" alt="次卫效果图" loading="lazy" decoding="async"><span>次卫</span></a>
-    <a class="card" href="models/island-layout/13-guest-vanity.png?v=sea-salt-1"><img src="models/island-layout/13-guest-vanity.png?v=sea-salt-1" alt="次卫外洗手台与机器人位效果图" loading="lazy" decoding="async"><span>次卫外洗手台与机器人位</span></a>
-    <a class="card" href="models/island-layout/26-guest-vanity-open.png?v=sea-salt-1"><img src="models/island-layout/26-guest-vanity-open.png?v=sea-salt-1" alt="次卫外洗手台侧开藏镜" loading="lazy" decoding="async"><span>次卫外侧开镜</span></a>
-    <a class="card" data-west="餐边柜与上方酒柜" href="models/island-layout/06-laundry.png?v=ledger-kitchen-1"><img src="models/island-layout/06-laundry.png?v=ledger-kitchen-1" alt="洗烘餐边柜整体效果图" loading="lazy" decoding="async"><span>洗烘餐边柜</span></a>
-    <a class="card" data-west="八百库开门看洗烘" href="models/island-layout/09-laundry-detail.png?v=ledger-kitchen-1"><img src="models/island-layout/09-laundry-detail.png?v=ledger-kitchen-1" alt="COLMO 洗衣机与烘干机并排细节" loading="lazy" decoding="async"><span>并排洗烘细节</span></a>
-    <a class="card" data-west="洗烘叠放与两侧收纳" href="models/island-layout/10-utility-store.png?v=sea-salt-1"><img src="models/island-layout/10-utility-store.png?v=sea-salt-1" alt="家政储物间效果图" loading="lazy" decoding="async"><span>八百库开门</span></a>
+    <a class="card" href="models/island-layout/11-master-bath.png?v=warm-2"><img alt="主卫效果图" loading="lazy" decoding="async"><span>主卫</span></a>
+    <a class="card" data-west="" href="models/island-layout/23-master-door.png?v=warm-2"><img alt="主卫新门位与开向效果图" loading="lazy" decoding="async"><span>主卫新门位与开向</span></a>
+    <a class="card" href="models/island-layout/14-master-bath-plan.png?v=warm-2"><img alt="主卫俯视效果图" loading="lazy" decoding="async"><span>主卫俯视</span></a>
+    <a class="card" href="models/island-layout/22-common-bath.png?v=warm-2"><img alt="次卫效果图" loading="lazy" decoding="async"><span>次卫</span></a>
+    <a class="card" href="models/island-layout/13-guest-vanity.png?v=warm-2"><img alt="次卫外洗手台与机器人位效果图" loading="lazy" decoding="async"><span>次卫外洗手台与机器人位</span></a>
+    <a class="card" href="models/island-layout/26-guest-vanity-open.png?v=warm-2"><img alt="次卫外洗手台侧开藏镜" loading="lazy" decoding="async"><span>次卫外侧开镜</span></a>
+    <a class="card" data-west="餐边柜与上方酒柜" href="models/island-layout/06-laundry.png?v=warm-2"><img alt="洗烘餐边柜整体效果图" loading="lazy" decoding="async"><span>洗烘餐边柜</span></a>
+    <a class="card" data-west="八百库开门看洗烘" href="models/island-layout/09-laundry-detail.png?v=warm-2"><img alt="COLMO 洗衣机与烘干机并排细节" loading="lazy" decoding="async"><span>并排洗烘细节</span></a>
+    <a class="card" data-west="洗烘叠放与两侧收纳" href="models/island-layout/10-utility-store.png?v=warm-2"><img alt="家政储物间效果图" loading="lazy" decoding="async"><span>八百库开门</span></a>
   </div>
 </section>
 <section id="overview">
   <h2>玄关、露台与全屋</h2>
   <div class="photos">
-    <a class="card" data-west="" href="models/island-layout/19-entrance.png?v=ledger-kitchen-1"><img src="models/island-layout/19-entrance.png?v=ledger-kitchen-1" alt="玄关效果图" loading="lazy" decoding="async"><span>弧角玄关柜</span></a>
-    <a class="card" data-west="" href="models/island-layout/18-south-terrace.png?v=sea-salt-1"><img src="models/island-layout/18-south-terrace.png?v=sea-salt-1" alt="南露台效果图" loading="lazy" decoding="async"><span>露台折叠桌椅</span></a>
-    <a class="card" data-west="新版全屋鸟瞰" href="models/island-layout/20-whole-home.png?v=ledger-kitchen-1"><img src="models/island-layout/20-whole-home.png?v=ledger-kitchen-1" alt="全屋鸟瞰效果图" loading="lazy" decoding="async"><span>全屋鸟瞰</span></a>
+    <a class="card" data-west="" href="models/island-layout/19-entrance.png?v=warm-2"><img alt="玄关效果图" loading="lazy" decoding="async"><span>弧角玄关柜</span></a>
+    <a class="card" data-west="" href="models/island-layout/18-south-terrace.png?v=warm-2"><img alt="南露台效果图" loading="lazy" decoding="async"><span>露台折叠桌椅</span></a>
+    <a class="card" data-west="新版全屋鸟瞰" href="models/island-layout/20-whole-home.png?v=warm-2"><img alt="全屋鸟瞰效果图" loading="lazy" decoding="async"><span>全屋鸟瞰</span></a>
   </div>
 </section>
+</template>
+</div>
 </main>
 <script>
-const url=new URL(location.href);
-const classic=url.searchParams.get('layout')==='classic';
-const layout=classic?'classic':'west';
-document.querySelector('#plan-label').textContent=classic?'次卧电视墙 · 并排洗烘':'主卧电视墙 · 叠放洗烘';
-for(const link of document.querySelectorAll('[data-layout]')){
- const target=new URL(url);
- target.searchParams.set('layout',link.dataset.layout);
- link.href=target;
- if(link.dataset.layout===layout)link.setAttribute('aria-current','page');
+const get = selector => document.querySelector(selector);
+const all = selector => document.querySelectorAll(selector);
+const params = new URLSearchParams(location.search);
+const views = {
+  living: {west:'沙发朝西，电视靠主卧',classic:'沙发朝东，电视靠次卧'},
+  westwall: {west:'电视墙与主卧隐形门',classic:'沙发与主卧门'},
+  eastwall: {west:'沙发与次卧隐形门',classic:'电视墙与次卧隐形门'},
+  store: {west:'洗烘上下叠放，两侧沿墙收纳',classic:'两侧日用柜，后墙放行李和清洁工具'},
+  dining: {west:'餐边柜收纳餐具',classic:'餐边柜下并排洗烘'}
+};
+let layout = params.get('layout') === 'classic' ? 'classic' : 'west';
+let pair = Object.hasOwn(views,params.get('pair')) ? params.get('pair') : 'living';
+
+function syncLinks(){
+  get('.storage-note').hidden=pair!=='store';
+  get('#see-storage').href='./?layout='+layout+'&view=storage';
+  const target = new URL(location.href);
+  target.searchParams.set('layout',layout);
+  target.searchParams.set('pair',pair);
+  history.replaceState(null,'',target);
+  for(const link of all('[data-layout]')){
+    target.searchParams.set('layout',link.dataset.layout);
+    target.hash = 'album';
+    link.href = target;
+    if(link.dataset.layout === layout) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const model = new URL('./',location.href);
+  model.searchParams.set('layout',layout);
+  if(params.has('view')) model.searchParams.set('view',params.get('view'));
+  get('#model').href = model;
 }
-url.searchParams.set('layout',layout);
-document.querySelector('#model').href='./'+url.search;
-if(!classic){
- for(const card of document.querySelectorAll('[data-west]')){
-  const image=card.querySelector('img');
-  const path=card.getAttribute('href').split('?')[0].replace('/island-layout/','/island-layout/west-');
-  image.src=card.href=path+'?v=west-1';
-  if(card.dataset.west)image.alt=card.querySelector('span').textContent=card.dataset.west;
-  if(/west-(06|09|10)-/.test(path))card.classList.add('detail');
- }
- const living=document.querySelector('#living .photos');
- const service=document.querySelector('#service .photos');
- const find=number=>document.querySelector('[data-west][href*="west-'+number+'-"]');
- living.prepend(find('15'),find('07'),find('08'),find('06'));
- service.prepend(find('09'),find('10'));
+
+function showPair(key){
+  pair = key;
+  for(const button of all('[data-pair]')){
+    button.setAttribute('aria-pressed',String(button.dataset.pair === key));
+  }
+  const title = get('[data-pair][aria-pressed=true]').textContent;
+  for(const link of all('[data-side]')){
+    const side = link.dataset.side;
+    const caption = views[key][side];
+    const name = link.querySelector('strong').textContent;
+    link.querySelector('.caption span').textContent = caption;
+    link.setAttribute('aria-label','放大'+name+title+'，'+caption);
+    link.href = 'models/island-layout/compare-'+side+'-'+key+'.png?v=warm-2';
+    const image = link.querySelector('img');
+    image.alt = name+title+'，'+caption;
+    image.src = link.href;
+  }
+  get('#viewer-title').textContent = title;
+  syncLinks();
 }
+
+// Build the selected gallery before attaching it so phones never fetch both full albums.
+function showLayout(next){
+  layout = next;
+  const west = layout === 'west';
+  get('#plan-label').textContent = west ? '主卧电视墙 · 叠放洗烘' : '次卧电视墙 · 并排洗烘';
+  for(const link of all('[data-side]'))link.setAttribute('aria-current',String(link.dataset.side === layout));
+  for(const button of all('[data-preview]'))button.setAttribute('aria-pressed',String(button.dataset.preview === layout));
+  const gallery = get('#gallery-template').content.cloneNode(true);
+  for(const card of gallery.querySelectorAll('.card')){
+    const image = card.querySelector('img');
+    if(west){
+      card.href = card.getAttribute('href').replace('/island-layout/','/island-layout/west-');
+      if(card.dataset.west) image.alt = card.querySelector('span').textContent = card.dataset.west;
+    }
+    image.src = card.href;
+  }
+  if(west){
+    const find = number => gallery.querySelector('[href*="west-'+number+'-"]');
+    gallery.querySelector('#living .photos').prepend(find('15'),find('07'),find('08'),find('06'));
+    gallery.querySelector('#service .photos').prepend(find('09'),find('10'));
+  }
+  get('#rooms').replaceChildren(gallery);
+  syncLinks();
+}
+
+const viewer = get('dialog');
+function enlarge(side){
+  const image = get('[data-side="'+side+'"] img');
+  get('dialog img').src = get('#original').href = image.src;
+  get('dialog img').alt = image.alt;
+  for(const button of all('[data-zoom]'))button.setAttribute('aria-pressed',String(button.dataset.zoom === side));
+  if(!viewer.open)viewer.showModal();
+}
+
+for(const button of all('[data-pair]'))button.onclick = () => showPair(button.dataset.pair);
+for(const button of all('[data-preview]'))button.onclick = () => showLayout(button.dataset.preview);
+for(const button of all('[data-zoom]'))button.onclick = () => enlarge(button.dataset.zoom);
+for(const link of all('[data-layout],[data-side]')){
+  link.addEventListener('click',event=>{
+    if(event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.button)return;
+    if(link.dataset.side && !viewer.showModal)return;
+    event.preventDefault();
+    if(link.dataset.side)enlarge(link.dataset.side);
+    else showLayout(link.dataset.layout);
+  });
+}
+get('#close').onclick = () => viewer.close();
+viewer.addEventListener('click',event=>{if(event.target === viewer)viewer.close()});
+viewer.addEventListener('keydown',event=>{
+  if(event.key === 'ArrowLeft')enlarge('west');
+  if(event.key === 'ArrowRight')enlarge('classic');
+});
+showPair(pair);
+showLayout(layout);
 </script>
 </body>
 </html>
