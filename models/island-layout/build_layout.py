@@ -1055,8 +1055,21 @@ def upholstered_cushion(name,x,y,z,axes,mat,tilt=0,turn=0):
     return obj
 
 
+sage_linen=material('Muted eucalyptus linen','89927E',.87)
+oat=material('Toasted oat boucle','C4AB8F',.84)
+blue_felt=material('Deep tidal blue upholstery','52697A',.81)
+flax=material('Pearl linen','EEE9DE',.86)
+cinnamon=material('Cinnamon wool','AC7053',.79)
+brass=material('Aged champagne brass','A47B4B',.36)
+brass.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=.68
+opal=material('Opal reading shade','F9E7C8',.35,1.15)
+fluted=partition_glass('Satin fluted bedside glazing','DAE7E0',.39,.36)
+reed=partition_glass('Reeded low iron glass','B5C8C4',.29,.42)
+
 def bedcover(name,x1,x2,y1,y2,z,mat,lift=0):
-    cols,rows=23,25
+    # Relaxed, finished hems and woven borders follow the folds of each cover.
+    accent=name.endswith('woven throw')
+    cols,rows=(54,81) if accent else (71,81)
     vertices=[]
     for row in range(rows):
         v=row/(rows-1)
@@ -1065,7 +1078,13 @@ def bedcover(name,x1,x2,y1,y2,z,mat,lift=0):
             u=col/(cols-1)
             x=x1+(x2-x1)*u
             q=(x-.7)*17
-            scallop=.008*math.sin(q+.5*v)+.004*math.cos(x*28+y*12)
+            scallop=.009*math.sin(q+.55*v)+.004*math.cos(x*28+y*12)
+            scallop+=.006*math.sin(40*v+2*math.cos(8*u))*(1-u)**2
+            scallop+=.012*math.cos(47*u+3*v)*(abs(v-.5)*2)**4
+            if accent:
+                scallop+=.012+.009*math.sin(15*v+u*4)+.004*math.cos(36*v+.7*u)
+            else:
+                scallop+=.025*math.exp(-((u-.135)/.047)**2)
             drape=.059*(abs(v-.5)*2)**16+.035*u**17
             vertices.append(point(x,y,z+lift+scallop-drape))
     faces=[]
@@ -1081,6 +1100,15 @@ def bedcover(name,x1,x2,y1,y2,z,mat,lift=0):
     attach(obj,name,mat)
     for face in mesh.polygons:
         face.use_smooth=True
+    if accent:
+        obj.data.materials.append(flax)
+        obj.data.materials.append(oat if mat!=sage_linen else walnut)
+        for face in mesh.polygons:
+            u=face.index%(cols-1)
+            if u in (2,6,7,45,46,50):
+                face.material_index=1
+            if u in (4,48):
+                face.material_index=2
     finish=obj.modifiers.new('Layered cloth hem','SOLIDIFY')
     finish.thickness=.013
 
@@ -1092,7 +1120,13 @@ def bedroom_bed(name,head_x,center_y,width,length,head_height,throw_mat):
     box(name+' sealed mattress base',(head_x+.055,head_x+length+.045,y1,y2,.019,.077),walnut,.008)
     box(name+' platform',(head_x+.01,head_x+length+.09,y1-.04,y2+.04,.06,.32),ivory,.032)
     box(name+' mattress',(head_x+.042,head_x+length+.052,y1,y2,.32,.513),fabric,.054)
-    box(name+' linen headboard',(head_x-.018,head_x+.055,y1-.075,y2+.075,.215,head_height),rug_weave,.029)
+    headmat=blue_felt if name.startswith('SE') else sage_linen if name.startswith('NW') else oat
+    box(name+' linen headboard',(head_x-.018,head_x+.055,y1-.075,y2+.075,.215,head_height),headmat,.029)
+    panels=5 if name.startswith('SE') else 2
+    interval=(width+.116)/panels
+    for j in range(panels):
+        start=y1-.058+j*interval
+        box(name+' tailored upholstered inset',(head_x+.043,head_x+.084,start,start+interval-.006,.508,head_height-.009),headmat,.017)
     box(name+' flush timber cap',(head_x-.016,head_x+.05,y1-.072,y2+.072,head_height,head_height+.021),pale_oak,.008)
     for i in [-1,1]:
         upholstered_cushion(name+' large back pillow',head_x+.174,center_y+i*width*.233,
@@ -1103,7 +1137,14 @@ def bedroom_bed(name,head_x,center_y,width,length,head_height,throw_mat):
     for shift in [-width*.226,width*.226]:
         y=center_y+shift
         upholstered_cushion(name+' pillow',head_x+.369,y,.613,(.164,.236,.081),fabric,-.11,.03)
-    bedcover(name+' woven throw',head_x+length-.454,head_x+length+.058,y1-.033,y2+.033,.598,throw_mat)
+    bedcover(name+' woven throw',head_x+length-.471,head_x+length+.064,y1-.044,y2+.044,.608,throw_mat)
+    # One lumbar cushion keeps the sleeping side easy to make up.
+    upholstered_cushion(name+' lumbar bolster',head_x+.516,center_y+.025,.697,
+                         (.108,.305,.128),throw_mat,-.21,.052)
+    if name.startswith('Master'):
+        for d in [-.532,.532]:
+            upholstered_cushion(name+' piped accent cushion',head_x+.41,center_y+d,.77,
+                                 (.106,.177,.167),fog_light,-.28,.03*d)
 
 
 def east_wardrobe(name,x1,x2,y_start,y_end,count):
@@ -1123,11 +1164,30 @@ box('Master headboard wall',(.241,.261,9.231,12.208,.025,1.225),pale_oak,.004)
 box('Master headboard indirect edge',(.26,.277,9.235,12.204,1.217,1.226),light,.002)
 for y in (9.464,11.948):
     box('Master bedside dimmer',(.262,.274,y-.060,y+.060,.82,.89),silver,.003)
-    cylinder('Master reading halo',.359,y,1.126,.065,.121,paper)
+    cylinder('Master reading halo',.359,y,1.126,.065,.121,opal)
     cylinder('Master bronze shade rim',.359,y,1.194,.064,.015,silver)
     box('Master sconce return',(.262,.359,y-.015,y+.015,1.18,1.201),silver)
-box('Master north nightstand',(.25,.69,9.39,9.76,.05,.49),ivory,.032)
-box('Master south nightstand',(.25,.69,11.69,12.09,.05,.49),ivory,.032)
+box('Master north nightstand',(.263,.69,9.39,9.76,.05,.49),ivory,.032)
+box('Master south nightstand',(.263,.69,11.69,12.09,.05,.49),ivory,.032)
+# Short screen set against the bed head. Nothing projects across the foot aisle.
+def screen_piece(label,bounds,mat,radius=.003):
+    return box('Master bedside screen '+label,bounds,mat,radius)
+
+screen_piece('closed oak base',(.268,1.006,9.322,9.374,.019,.569),pale_oak,.014)
+screen_piece('lower brass fillet',(.275,1.004,9.32,9.376,.562,.572),brass)
+for x in (.285,.99):
+    cylinder('Master bedside screen rounded stile',x,9.348,1.031,.024,.928,walnut)
+screen_piece('slim cap',(.276,1.002,9.325,9.371,1.48,1.511),walnut,.011)
+screen_piece('reeded pane',(.301,.974,9.344,9.352,.571,1.482),fluted)
+for i in range(32):
+    cylinder('Master bedside screen fluting',.317+i*.0206,9.343,1.026,.0067,.91,reed)
+for y in (9.577,11.886):
+    box('Master floating drawer face',(.684,.699,y-.161,y+.161,.156,.427),pale_oak,.006)
+    box('Master drawer bronze finger pull',(.697,.702,y-.062,y+.062,.389,.399),brass)
+    box('Master nightstand shadow plinth',(.281,.653,y-.155,y+.155,.019,.056),dark)
+    cylinder('Master bed ceramic coaster',.49,y,.498,.075,.016,ceramic_blue)
+    cylinder('Master glass tumbler',.49,y,.566,.039,.122,study_glass)
+
 east_wardrobe('Master east wardrobes',3.207,3.793,9.49,12.30,5)
 # A compact dressing niche keeps the full wardrobe run along the east wall.
 box('Master dressing upper worktop',(.727,1.837,8.271,8.704,.735,.771),dining_oak,.013)
@@ -1145,10 +1205,10 @@ for x in [1.108,1.452]:
     for y in [8.559,8.881]:
         cylinder('Master dressing stool leg',x,y,.191,.015,.343,pale_oak)
 
-bedroom_bed('NW west-head bed',1.002,3.13,1.5,2.0,.78,fog_light)
+bedroom_bed('NW west-head bed',1.002,3.13,1.5,2.0,.794,sage_linen)
 box('NW bedside cabinet',(1.01,1.38,1.93,2.28,.05,.48),ivory,.022)
 east_wardrobe('NW east wardrobes',3.683,4.27,1.62,3.50,4)
-bedroom_bed('SE west-head bed',9.955,10.57,1.5,2.0,.93,fog_light)
+bedroom_bed('SE west-head bed',9.955,10.57,1.5,2.0,1.046,blue_felt)
 box('SE bedside cabinet',(9.939,10.27,11.39,11.64,.05,.47),ivory,.023)
 # The narrow southeast bedroom uses the north wall for its matching cabinet.
 box('SE closed toe-kick',(10.49,12.52,8.456,9.02,.019,.066),dark)
@@ -1158,6 +1218,73 @@ for i in range(4):
     x=10.49+i*.507
     box(f'SE north wardrobe front {i+1}',(x,x+.499,9.054,9.077,.087,2.402),ivory,.004)
 
+# Layered landscape relief set against the west walls. All dimensions in metres.
+def landscape(name,x,y,z,w,h,warm_sun):
+    box(name+' walnut frame',(x,x+.033,y-w/2,y+w/2,z-h/2,z+h/2),walnut,.006)
+    box(name+' linen ground',(x+.033,x+.036,y-w/2+.015,y+w/2-.015,z-h/2+.015,z+h/2-.015),flax,.001)
+    sun=cylinder(name+' low sun',x+.039,y+w*.218,z+h*.147,min(w,h)*.127,.004,warm_sun)
+    sun.rotation_euler.y=math.pi/2
+    for i,color in enumerate((oat,fog_light,blue_felt)):
+        verts=[]
+        for j in range(51):
+            t=j/50
+            yy=y+(w-.062)*(t-.5)
+            xx=x+.043+i*.003
+            ridge=z+h*(.095-.149*i+.078*math.sin(6*t+i*2.33)+.023*math.cos(14*t+1.54*i))
+            verts.extend([point(xx,yy,z-h/2+.03),point(xx,yy,ridge)])
+        mesh=bpy.data.meshes.new(name+' relief')
+        mesh.from_pydata(verts,[],[(i,i+1,i+3,i+2) for i in range(0,100,2)])
+        mesh.update()
+        part=bpy.data.objects.new(name+' relief',mesh)
+        bpy.context.collection.objects.link(part)
+        attach(part,name+' relief',color)
+landscape('Master dusk',.241,10.737,1.817,1.38,.611,cinnamon)
+
+# Short roman folds leave the west window and both original sills intact.
+for i in range(4):
+    z=2.273-i*.057
+    box('NW west roman linen fold',(.93+i*.009,.967+i*.009,2.431,3.742,z,z+.077),flax,.016)
+    box('NW north roman linen fold',(1.848,3.295,1.494+i*.008,1.53+i*.008,z,z+.077),flax,.016)
+box('NW west shade binding',(.956,1.004,2.431,3.742,2.072,2.103),sage_linen,.006)
+box('NW north shade binding',(1.848,3.295,1.515,1.567,2.072,2.103),sage_linen,.006)
+box('NW bedside oak return',(.972,.998,1.759,2.365,.024,1.21),pale_oak)
+box('NW bedside ledge',(1.01,1.382,1.93,2.28,.466,.482),pale_oak)
+box('NW bedside drawer',(1.38,1.39,1.942,2.27,.197,.411),sage_linen)
+box('NW rug',(1.317,3.379,2.164,4.135,.019,.029),rug_weave)
+# A narrow botanical print on the solid return between the two real windows.
+box('NW botanical timber frame',(.971,.993,1.882,2.334,1.357,1.942),walnut)
+box('NW botanical paper',(.993,.996,1.894,2.322,1.369,1.930),flax,.001)
+for j in range(3):
+    y=2.11+.081*(j-1)
+    h=[1.775,1.862,1.739][j]
+    box('NW pressed stem',(.996,.998,y-.002,y+.002,1.426,h),sage_linen,.001)
+    for i in range(5):
+        sign=1 if i%2 else -1
+        leaf=upholstery('NW printed olive leaf',1.000+j*.001,y+sign*.031,h-.047*i,
+                        (.001,.018,.052),mat=sage_linen if j!=1 else fog_lacquer)
+        leaf.rotation_euler.x=.79*sign
+
+# A cool upholstered guest-room headboard, walnut wings and a pendant above the side table.
+for a,b in [(9.445,9.743),(11.398,11.65)]:
+    box('SE walnut wing',(9.917,9.946,a,b,.022,1.068),walnut)
+box('SE soft blue drawer',(10.265,10.278,11.414,11.632,.15,.384),fog_lacquer)
+box('SE rug',(10.352,12.274,9.671,11.46,.019,.03),rug_weave)
+# Two tactile reliefs in muted blue and clay over the guest headboard.
+for i,(cy,colour) in enumerate([(10.279,blue_felt),(10.837,cinnamon)]):
+    box('SE framed relief',(9.916,9.939,cy-.235,cy+.235,1.353,1.962),walnut,.003)
+    box('SE textured mount',(9.939,9.944,cy-.22,cy+.22,1.368,1.947),flax,.002)
+    disk=cylinder('SE relief disc',9.947,cy,1.665,.147,.005,colour)
+    disk.rotation_euler.y=math.pi/2
+    box('SE rounded arch leg',(9.945,9.950,cy-.147,cy+.147,1.665 if i else 1.457,1.856 if i else 1.665),colour,.001)
+    disk=cylinder('SE relief inset',9.953,cy,1.62 if i else 1.712,.066,.005,brass if i==0 else flax)
+    disk.rotation_euler.y=math.pi/2
+cylinder('SE pendant ceiling cup',10.09,11.495,2.772,.059,.051,brass)
+cylinder('SE pendant cord',10.09,11.495,2.034,.004,1.434,walnut)
+cylinder('SE pendant stem',10.09,11.495,1.297,.028,.159,brass)
+upholstery('SE pendant opal',10.09,11.495,1.177,(.099,.099,.099),mat=opal)
+cylinder('SE pendant disc',10.09,11.495,1.247,.13,.012,brass)
+for z,mat in [(.476,flax),(.501,blue_felt)]:
+    box('SE bedside book',(10.008,10.206,11.432,11.573,z,z+.022),mat)
 # A cabinet island with an attached lower dining wing.
 island_n,island_s=7.16,8.24
 box('Island full cabinet body',(5.29,6.372,7.21,8.194,.086,.873),walnut,.032)
@@ -1403,10 +1530,9 @@ box('Kitchen folded linen',(7.08,7.26,2.905,3.181,.913,.943),soft_white,.010)
 box('Dining shallow place mat',(7.622,7.998,7.795,8.081,.758,.764),soft_white,.012)
 cylinder('Dining matte dish',7.81,7.929,.775,.095,.022,paper)
 
-for label,x,y,z in [('North guest',1.220,2.096,.48),
-                    ('Southeast guest',10.095,11.510,.47)]:
+for label,x,y,z in [('North guest',1.220,2.096,.48)]:
     cylinder(label+' ceramic lamp base',x,y,z+.046,.059,.092,ceramic_blue)
-    cylinder(label+' linen bedside shade',x,y,z+.158,.090,.166,soft_white)
+    cylinder(label+' linen bedside shade',x,y,z+.158,.090,.166,opal)
     cylinder(label+' bedside diffuser',x,y,z+.078,.078,.008,light)
 box('Master dressing softly woven rug',(.594,3.153,9.624,11.952,.019,.032),rug_weave,.014)
 box('Master bath folded blue towel',(2.910,3.092,7.894,7.985,.851,.886),fog_light,.010)
@@ -1520,6 +1646,15 @@ for x,y in [(4.76,7.3),(4.76,9.18),(4.76,10.75),(4.76,11.87),
             (8.61,9.18),(8.61,10.75),(8.61,11.87),(8.6,6.06),(5.3,5.93)]:
     cylinder('Small ceiling flange',x,y,2.791,.045,.014,dark)
     cylinder('Dimmable pin light',x,y,2.783,.033,.005,light)
+# Hide whole luminaires in the viewer, including caps, supports and cables.
+# Geometry visibility is independent of the scene's daylight and fill lighting.
+fixture_names=('Lounge floor lamp','Lounge linen lamp','Master reading halo','Master bronze shade rim',
+               'Master sconce return','North guest ceramic lamp','North guest linen bedside shade',
+               'Island silver pendant','Pendant suspension','Small ceiling flange','SE pendant ')
+for obj in bpy.data.objects:
+    if obj.type=='MESH' and (obj.active_material in (light,opal) or obj.name.startswith(fixture_names)):
+        obj['lightFixture']=True
+
 # The viewer and both cutaways isolate the very same cabinets, without sectioning the mesh.
 for obj in bpy.data.objects:
     if not west and obj.name.startswith('COLMO '):
@@ -1530,6 +1665,7 @@ for obj in bpy.data.objects:
                     'Utility oak','Utility pull-out','Utility bin','Utility bottle','Utility refill','Utility wash light',
                     'COLMO washer','COLMO dryer','Laundry stacking','Laundry bridge','Floor_Housekeeping')):
         obj['utilityDisplay']=True
+scene['bedsideScreen']='Short fluted bedside divider, top 1.51 m. Check anchoring and fit on site.'
 scene['storageLayout']='Full depth rear functions and two 268 mm deep side runs with closed lower and upper sections.'
 scene['islandShiftNorthM']=.34
 scene['scheme']='Italian minimalism with a mineral greige base, pale oak and sea-salt blue cabinetry accents'
@@ -1606,7 +1742,7 @@ def microtexture(mat, frequency, distance):
     links.new(bump.outputs['Normal'],shader.inputs['Normal'])
 
 
-for cloth in [fabric,fog_blue,fog_light,soft_white,rug_weave,recliner_fabric,outdoor_canvas]:
+for cloth in [fabric,fog_blue,fog_light,soft_white,rug_weave,recliner_fabric,outdoor_canvas,sage_linen,oat,blue_felt,flax,cinnamon]:
     microtexture(cloth,225,.0015)
 for finish in [bone,bath_tile,wet_tile,plaster]:
     microtexture(finish,72,.0008)
@@ -1671,6 +1807,10 @@ else:
     area('Media warm niche wash',(9.37,10.91,1.93),(9.15,10.91,.91),23,2.20,.16,warm)
 area('Master headboard glow',(.318,10.731,1.276),(.195,10.73,1.816),14,.09,2.74,(1,.79,.588))
 area('Master bedside wash',(.366,11.948,1.045),(.432,11.94,.492),3,.114,.10,(1,.81,.642))
+area('Master bedside screen glow',(.407,9.53,1.04),(.623,9.391,.594),3,.134,.115,(1,.83,.645))
+area('Master picture wash',(.818,10.73,2.582),(.247,10.73,1.773),16,.18,1.12,(1,.902,.792))
+area('SE bedside shade light',(10.096,11.444,1.026),(10.095,11.50,.49),5,.166,.146,(1,.813,.62))
+area('North guest reading light',(1.29,2.147,.774),(1.29,2.113,.479),3,.125,.145,(1,.868,.685))
 area('Master fill',(2.65,9.7,2.73),(2.03,10.83,.75),86,1.95,1.55,warm)
 area('Terrace soft sky',(7.56,17.96,5.72),(7.59,13.08,.35),740,7.6,5.2,day)
 bpy.ops.object.light_add(type='SUN',rotation=(math.radians(32),math.radians(-26),math.radians(-30)))
@@ -1710,7 +1850,8 @@ scene.render.resolution_percentage=48 if draft else 100
 views={
     '01-island-and-doors':((4.84,10.36,1.65),(6.94,6.34,1.08),22),
     '02-office':((6.20,4.405,1.65),(5.27,2.00,.94),18),
-    '03-master-bedroom':((2.96,8.83,1.60),(1.99,10.92,1.15),20),
+    '03-master-bedroom':((3.112,8.661,1.51),(1.30,10.862,1.061),19),
+    '28-bedside-screen':((2.55,8.636,1.417),(.741,9.668,1.056),21),
     '04-kitchen-door-closed':((6.05,8.20,1.60),(6.67,4.62,1.23),26),
     '05-kitchen-north-window':((7.38,2.71,1.63),(8.37,.44,1.42),17),
     '06-laundry':((5.172,7.41,1.44),(3.93,7.30,1.22),16),
@@ -1722,16 +1863,16 @@ views={
     '12-wall-wrap':((5.90,7.55,1.61),(6.91,4.63,1.26),22),
     '13-guest-vanity':((3.465,5.030,1.54),(3.29,6.12,.944),16),
     '15-living-room':((8.80,8.79,1.73),(6.47,10.73,1.02),16),
-    '16-north-guest':((3.58,4.51,1.50),(2.03,3.17,1.01),17),
-    '17-southeast-guest':((12.48,9.31,1.52),(10.68,10.88,1.02),18),
+    '16-north-guest':((3.58,4.51,1.46),(1.88,3.006,1.09),19),
+    '17-southeast-guest':((12.484,9.249,1.463),(10.39,10.695,1.112),20),
     '18-south-terrace':((11.61,14.59,1.63),(6.79,13.97,.88),21),
     '19-entrance':((9.70,4.76,1.47),(9.84,6.14,1.29),13),
     '20-whole-home':((13.6,22.5,25.0),(6.40,7.79,.50),20),
     '21-master-dressing':((3.092,9.275,1.55),(1.39,8.62,1.12),17),
     '22-common-bath':((2.631,5.125,1.56),(1.63,5.66,.89),15),
-    '23-master-door':((1.45,9.68,1.59),(2.40,8.10,1.09),18),
+    '23-master-door':((1.763,9.959,1.52),(2.395,8.147,1.149),20),
     '24-north-guest-doorway':((3.50,4.04,1.56),(3.36,5.84,1.29),15),
-    '25-master-dressing-open':((.97,9.46,1.56),(1.49,8.51,1.23),17),
+    '25-master-dressing-open':((1.282,9.676,1.52),(1.396,8.425,1.179),21),
     '26-guest-vanity-open':((3.12,5.14,1.54),(3.25,6.12,1.30),15),
     '14-master-bath-plan':((1.71,7.28,7.0),(1.71,7.28,0),16),
     '27-kitchen-appliances':((7.96,5.25,1.55),(8.04,2.42,1.26),14),

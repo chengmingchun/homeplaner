@@ -3,11 +3,15 @@
 [打开当前三维模型](https://chengmingchun.github.io/homeplaner/)。首页默认载入新版，手机和电脑均可在页头切换，效果图随版本更新。
 
 - 手机单指旋转、双指缩放和平移。电脑拖动旋转、滚轮缩放、右键平移。
-- 下拉切换全屋、俯视和局部视角。默认使用完整墙高，可切换低墙查看，也可独立开合厨房门与电竞间门。
-- [装修效果图](https://chengmingchun.github.io/homeplaner/renders.html)提供 5 组同机位对比，两版各有 27 个全屋相册视角。
+- 下拉切换全屋、俯视和局部视角。默认使用完整墙高，可切换低墙查看，也可独立开合厨房、电竞间和八百库移门。“隐藏灯具”只隐藏灯具本体，不会改变环境亮度。八百库剖视已移去入口，只展示柜内。
+- [装修效果图](https://chengmingchun.github.io/homeplaner/renders.html)提供 5 组同机位对比，两版各有 28 个全屋相册视角。
 
 - [装修台账](https://chengmingchun.github.io/homeplaner/budget.html)支持编辑开支、记录已付款、调整控制目标、浏览器保存及 CSV 导出。
 - [可审计预算主账](ledger/README.md)存储结构化预算、品牌报价证据索引及修改规则。网页首次无本地数据时会加载 GitHub 公共快照；网页修改**不会自动提交 GitHub**，需导出后同步。
+
+## 卧室
+
+[主卧床侧隔断](https://chengmingchun.github.io/homeplaner/?layout=west&view=bedside)放在北侧床头柜与梳妆台之间。木框和竖纹玻璃高约 1.5 米，自墙边伸出约 74 厘米，尺寸和固定方式待现场复核。西北次卧用鼠尾草绿、低床头和罗马帘，东南次卧用海蓝软包、胡桃木与床头吊灯。[查看两版卧室效果图](https://chengmingchun.github.io/homeplaner/renders.html#private)。
 
 ## 当前模型
 

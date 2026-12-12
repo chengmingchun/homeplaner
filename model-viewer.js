@@ -17,14 +17,11 @@ const detailLight=new THREE.DirectionalLight('#fffaf3',0);
 scene.add(detailLight);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(45,45),new THREE.ShadowMaterial({opacity:.13}));ground.rotation.x=-Math.PI/2;ground.position.y=-.205;ground.receiveShadow=true;scene.add(ground);
 let cut=false;const vertical=[];
-let northwestDoor;
-let utilityDoor;
 const wallAttachments=new Set(['Doors','Glazing','Proposed_fixed_glass','KitchenDoorParked',
  'KitchenDoorClosed','StudyDoorParked','StudyDoorClosed','ContinuousWallPanels']);
 const plan=(x,z,h=0)=>new THREE.Vector3(x-6.425,h,z-7.05);
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);viewportAspect=w/h;span=Math.max(fitHeight,fitWidth/viewportAspect);frustum();}
 new ResizeObserver(resize).observe(host);resize();
-let masterDoor, utilityClosed;
 let layout, root, loadRequest=0;
 const models=new Map();
 const switches=document.querySelectorAll('[data-layout]');
@@ -42,59 +39,83 @@ function updateUrl(){
  gallery.search=url.search;
  gallery.searchParams.set('pair',pair[$('view').value]||'living');
 
+ if(['master','bedside','dressing','northwest','northwestBed','southeast'].includes($('view').value))gallery.hash='private';
  $('gallery').href=gallery;
 }
-// Move the utility panel clear of the wall before sliding. Reverse the path on closing.
-let doorFrame,doorProgress=0;
-function moveDoors(view,open,animate){
- cancelAnimationFrame(doorFrame);
- const start=doorProgress,end=Number(open),time=performance.now();
+// Unset choices follow view defaults. After a click the user's choice wins, even
+// when switching to a layout where that door isn't modelled as an operable part.
+const roomDoors=[
+ {id:'room-door',name:'UtilityDoorHinge',label:'八百库',defaultView:'utility',show:view=>view!=='storage'},
+ {id:'master-door',name:'MasterHiddenDoorHinge',label:'主卧门',show:view=>['media','master','bedside'].includes(view)},
+ {id:'northwest-door',name:'NorthwestGuestDoorHinge',label:'次卧门',defaultView:'northwest',show:view=>view==='northwest'}
+];
+function positionDoor(door){
+ const {node,closed,amount}=door;
+ if(!node)return;
+ const data=node.userData;
+ if(data.slideNorthM){
+  // Move clear of the wall before sliding. Reverse the path when closing.
+  node.position.x=closed.x-data.slideOutM*Math.min(1,amount*4);
+  node.position.z=closed.z-data.slideNorthM*Math.max(0,(amount-.25)/.75);
+ }else node.rotation.y=amount*THREE.MathUtils.degToRad(data.openAngleDegrees);
+ renderer.shadowMap.needsUpdate=true;
+}
+function setDoor(door,open,animate=false){
+ cancelAnimationFrame(door.frame);
+ if(!door.node)return;
+ const button=$(door.id);
+ door.open=open;
+ button.textContent=(open?'关上':'打开')+door.label;
+ button.setAttribute('aria-pressed',String(open));
+ const start=door.amount,end=Number(open),time=performance.now();
  const duration=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches ? 680*Math.abs(end-start) : 0;
  function step(now){
-  const t=duration?Math.min(1,Math.max(0,(now-time)/duration)):1;
-  doorProgress=start+(end-start)*t*t*(3-2*t);
-  const slide=['utility','storage'].includes(view)?doorProgress:0;
-  if(masterDoor){
-   const swing=['media','master'].includes(view)?doorProgress:0;
-   masterDoor.rotation.y=swing*THREE.MathUtils.degToRad(masterDoor.userData.openAngleDegrees);
-  }
-  if(utilityDoor){
-   const data=utilityDoor.userData;
-   if(data.slideNorthM){
-    utilityDoor.position.copy(utilityClosed);
-    utilityDoor.position.x-=data.slideOutM*Math.min(1,slide*4);
-    utilityDoor.position.z-=data.slideNorthM*Math.max(0,(slide-.25)/.75);
-   }else utilityDoor.rotation.y=slide*THREE.MathUtils.degToRad(data.openAngleDegrees);
-  }
-  renderer.shadowMap.needsUpdate=true;
-  if(t<1)doorFrame=requestAnimationFrame(step);
+  const t=duration?THREE.MathUtils.clamp((now-time)/duration,0,1):1;
+  door.amount=start+(end-start)*t*t*(3-2*t);
+  positionDoor(door);
+  if(t<1)door.frame=requestAnimationFrame(step);
  }
  step(time);
 }
-function setRoomDoors(view,open=view==='utility'||view==='storage',animate=false){
- const west=layout==='west';
+for(const door of roomDoors){
+ $(door.id).onclick=()=>{
+  door.choice=!door.open;
+  setDoor(door,door.choice,true);
+ };
+}
+
+let hideFixtures=false;
+function syncMeshes(view){
  const section=view==='storage';
+ const side=cabinetSide==='north'?/^Utility_(North|refill)/:/^Utility_South/;
  ground.visible=!section;
- if(root)root.traverse(o=>{
+ root?.traverse(o=>{
   if(!o.isMesh)return;
-  if(!section){o.visible=true;return;}
-  const side=cabinetSide==='north'?/^Utility_(North|refill)/:/^Utility_South/;
-  o.visible=!!o.userData.utilityDisplay&&(cabinetSide==='all'||side.test(o.name));
+  const fixture=o.userData.lightFixture||o.geometry?.userData.lightFixture||o.parent?.userData.lightFixture;
+  const inSection=o.userData.utilityDisplay&&(cabinetSide==='all'||side.test(o.name));
+  o.visible=(!hideFixtures||!fixture)&&(!section||!!inSection);
  });
+ renderer.shadowMap.needsUpdate=true;
+}
+$('lights').onclick=()=>{
+ hideFixtures=!hideFixtures;
+ $('lights').textContent=hideFixtures?'显示灯具':'隐藏灯具';
+ $('lights').title=hideFixtures?'恢复显示灯具':'只隐藏灯具，保持室内亮度';
+ $('lights').setAttribute('aria-pressed',String(hideFixtures));
+ syncMeshes($('view').value);
+};
+function setRoomDoors(view){
+ const section=view==='storage';
+ syncMeshes(view);
  for(const id of ['walls','kitchen-door','study-door'])$(id).hidden=section||(!root&&id!=='walls');
  for(const btn of cabinetButtons)btn.hidden=!section;
- const elevation=section||view==='utility'||(west&&['media','laundry'].includes(view));
+ const elevation=section||view==='utility'||(layout==='west'&&['media','laundry'].includes(view));
  detailLight.intensity=elevation ? .82 : 0;
  detailLight.position.set(['storage','utility'].includes(view)?-5:5,2,1);
- const button=$('room-door');
- button.hidden=view!=='utility'&&!(west&&['media','master'].includes(view));
- if(!button.hidden){
-  button.textContent=(open?'关上':'打开')+(view==='utility'?'八百库':'主卧门');
-  button.setAttribute('aria-pressed',String(open));
-  button.onclick=()=>setRoomDoors(view,!open,true);
+ for(const door of roomDoors){
+  $(door.id).hidden=!door.node||!door.show(view);
+  setDoor(door,door.choice??(door.defaultView===view));
  }
- if(northwestDoor)northwestDoor.rotation.y=view==='northwest'?THREE.MathUtils.degToRad(northwestDoor.userData.openAngleDegrees):0;
- moveDoors(view,open,animate);
 }
 function home(){cabinetSide='all';setRoomDoors('home');controls.minDistance=2;camera.up.set(0,1,0);camera.zoom=1;fitView(18,18);controls.target.set(0,.25,.45);camera.position.set(4,29,17);camera.lookAt(controls.target);controls.update();}
 const focusAreas={
@@ -114,7 +135,10 @@ const focusAreas={
  laundry:[4.08,7.30,.92,0,0,3.18,1.14],
  island:[6.60,6.25,-3.6,8.5,9.6,8.4,.62],
  office:[5.49,2.76,1.9,8.3,6.5,4.8,.80],
- master:[2.10,10.55,1.2,5.9,-2.1,5.8,.85]
+ master:[2.10,10.55,1.2,5.9,-2.1,5.8,.85],
+ northwestBed:[2.52,3.17,.42,5.24,1.21,5.21,.80,4.52],
+ southeast:[11.25,10.305,.41,5.04,-1.04,4.84,.66,4.16],
+ bedside:[.851,9.54,1.23,.562,-.501,2.88,.901,2.85]
 };
 const westViews={
  // The last value constrains the width on tall phone screens.
@@ -140,7 +164,7 @@ function focus(view){
  setRoomDoors(view);
  if(view!=='storage')cabinetSide='all';
  for(const button of cabinetButtons)button.setAttribute('aria-pressed',String(cabinetSide===button.dataset.cabinet));
- const close=view==='storage'?cabinetViews[cabinetSide]:view==='utility'?focusAreas.utility:layout==='west'?westViews[view]:null;
+ const close=view==='storage'?cabinetViews[cabinetSide]:['utility','bedside'].includes(view)?focusAreas[view]:layout==='west'?westViews[view]:null;
  controls.minDistance=close ? .25 : view==='laundry' ? .75 : 2;
  camera.zoom=1;
  if(view==='top'){
@@ -155,10 +179,10 @@ function focus(view){
  }
  camera.lookAt(controls.target);controls.update();
 }
-function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
+function setCut(){renderer.shadowMap.needsUpdate=true;for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);if(cut){item.obj.scale.y*=.34;item.obj.position.y*=.34;}}roomDoors.forEach(positionDoor);$('walls').textContent=cut?'恢复完整墙高':'低墙看布置';$('walls').classList.toggle('active',cut);$('walls').setAttribute('aria-pressed',String(cut));}
 const paths={
- west:'./models/island-layout/west-layout.glb?v=warm-2',
- classic:'./models/island-layout/island-layout.glb?v=warm-2'
+ west:'./models/island-layout/west-layout.glb?v=sleep-3',
+ classic:'./models/island-layout/island-layout.glb?v=sleep-3'
 };
 const doors=[['kitchen-door','Kitchen','厨房门'],['study-door','Study','电竞间门']];
 function syncDoors(){
@@ -213,16 +237,23 @@ async function chooseLayout(next){
   if(root){
    // Restore unscaled transforms before caching this layout for another visit.
    for(const item of vertical){item.obj.scale.copy(item.scale);item.obj.position.copy(item.position);}
-   if(utilityDoor)utilityDoor.position.copy(utilityClosed);
+   for(const door of roomDoors){
+    cancelAnimationFrame(door.frame);
+    if(door.node){
+     door.node.position.copy(door.closed);
+     door.node.rotation.y=0;
+    }
+   }
    scene.remove(root);
   }
   root=models.get(next);
   scene.add(root);
   layout=next;
-  northwestDoor=root.getObjectByName('NorthwestGuestDoorHinge');
-  utilityDoor=root.getObjectByName('UtilityDoorHinge');
-  utilityClosed=utilityDoor?.position.clone();
-  masterDoor=root.getObjectByName('MasterHiddenDoorHinge');
+  for(const door of roomDoors){
+   door.node=root.getObjectByName(door.name);
+   door.closed=door.node?.position.clone();
+   door.amount=0;
+  }
   vertical.length=0;
   root.traverse(o=>{
    if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true;}

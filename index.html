@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f5f0"><link rel="icon" href="data:,"><title>2-21101 · 三维户型</title><link rel="canonical" href="https://chengmingchun.github.io/homeplaner/"><link rel="stylesheet" href="site-ui.css?v=warm-2"><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f5f0"><link rel="icon" href="data:,"><title>2-21101 · 三维户型</title><link rel="canonical" href="https://chengmingchun.github.io/homeplaner/"><link rel="stylesheet" href="site-ui.css?v=sleep-3"><style>
 .viewer { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; min-height: 450px; }
 .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid #dfe1dc; }
 .brand { display: flex; align-items: center; gap: 18px; }
@@ -7,13 +7,30 @@
 .shell { position: relative; overflow: hidden; }
 #stage, canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .tools { position: absolute; top: 16px; left: 20px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 40px); pointer-events: none; }
+.primary-tools,.secondary-tools { display: flex; gap: 6px; min-width: 0; }
 .tools .control { pointer-events: auto; }
-.tools select { max-width: 100%; }
+.tools select { min-width: 0; max-width: 100%; }
+@media (max-width: 880px) {
+  .tools { width: min(460px, calc(100% - 20px)); left: 10px; top: 9px; max-width: none; gap: 5px; }
+  .primary-tools,.secondary-tools { width: 100%; gap: 5px; }
+  .tools .control { padding-inline: 6px; font-size: 12px; min-height: 40px; }
+  .tools select,.secondary-tools button { flex: 1; }
+  .shell .compass { right: 12px; top: 104px; }
+  .shell .dialog { right: 10px; top: 104px; width: min(330px, calc(100% - 20px)); }
+}
+@media (max-width: 365px) {
+  .primary-tools,.secondary-tools { gap: 4px; }
+  .secondary-tools .control { padding-inline: 2px; }
+}
+@media (max-width: 336px) {
+  .secondary-tools .control { font-size: 11px; }
+}
 .bottom { position: absolute; inset-inline: 20px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: end; justify-content: space-between; pointer-events: none; }
 .hint { background: #fdfcf9f2; color: var(--muted); border: 1px solid var(--line); padding: 8px 11px; border-radius: 10px; font-size: 12px; line-height: 1.6; }
 .hint strong { color: var(--ink); }
 .zoom { display: flex; gap: 5px; pointer-events: auto; }
 .zoom .control { width: 44px; padding: 0; font-size: 19px; }
+.zoom #reset { font-size: 12px; }
 .compass { position: absolute; right: 20px; top: 75px; font-size: 12px; color: var(--muted); pointer-events: none; }
 .load { position: absolute; inset: 0; background: #f5f4eee8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; z-index: 5; }
 .load.hidden { display: none; }
@@ -32,13 +49,9 @@
   .brand .layout-switch button { min-height: 34px; padding: 4px 11px; }
   .header .site-actions { gap: 4px; }
   .header .control { padding-inline: 7px; font-size: 12px; }
-  .tools { left: 10px; top: 9px; max-width: calc(100% - 20px); gap: 5px; }
-  .tools .control { padding-inline: 8px; font-size: 12px; }
-  .compass { right: 12px; top: 107px; }
   .bottom { inset-inline: 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
   .hint { max-width: calc(100% - 54px); font-size: 10px; }
   .zoom { flex-direction: column; }
-  .dialog { right: 10px; top: 107px; width: min(330px, calc(100% - 20px)); }
 }
 @media (max-width: 370px) {
   .brand h1 { font-size: 14px; }
@@ -50,8 +63,24 @@
   <button type="button" data-layout="west" aria-pressed="true" title="主卧电视墙 · 八百库洗烘">新版</button>
   <button type="button" data-layout="classic" aria-pressed="false" title="次卧电视墙 · 餐边柜洗烘">旧版</button>
 </div></div><nav class="site-actions" aria-label="项目页面"><a class="control" id="gallery" href="renders.html">效果图对比</a><a class="control control--primary" href="budget.html">装修台账</a><button class="control" id="info" aria-controls="notes" aria-expanded="false">说明</button></nav></header>
-<main class="shell"><div id="stage" role="img" aria-label="可旋转缩放的全屋三维模型"></div><div class="tools" role="group" aria-label="模型控制"><select class="control" id="view" aria-label="查看空间"><option value="home">全屋鸟瞰</option><option value="top">正上方俯视</option><option value="living">客餐厅</option><option value="media">电视墙与主卧暗门</option><option value="laundry">餐边柜</option><option value="utility">八百库（开门）</option><option value="storage">八百库剖视</option><option value="north">北侧功能间</option><option value="northwest">西北次卧门口（开门）</option><option value="kitchen">厨房与 COLMO 家电</option><option value="bar">承重墙三面包柜</option><option value="bath">主卫</option><option value="wash">次卫外洗手台</option><option value="commonBath">次卫</option><option value="dressing">主卧梳妆台</option><option value="island">岛台与双门</option><option value="office">三屏电竞与办公</option><option value="master">主卧</option><option value="entry">玄关弧角</option><option value="terrace">南露台</option></select><button class="control" data-cabinet="all" aria-pressed="true" hidden>全景</button><button class="control" data-cabinet="north" aria-pressed="false" hidden>左柜</button><button class="control" data-cabinet="south" aria-pressed="false" hidden>右柜</button><button class="control control--primary" id="room-door" hidden></button><button class="control" id="walls" aria-pressed="false">低墙看布置</button><button class="control" id="kitchen-door" aria-pressed="false" hidden>关闭厨房门</button><button class="control" id="study-door" aria-pressed="false" hidden>关闭电竞间门</button><button class="control" id="reset">复位</button></div><span class="compass">北 ↑（俯视时）</span><div class="bottom"><div class="hint"><strong>拖动旋转 · 滚轮缩放 · 右键平移</strong><br>手机单指旋转，双指缩放和平移。<br>总尺寸按图校准，局部尺寸待实测。</div><div class="zoom"><button class="control" id="plus" aria-label="放大">＋</button><button class="control" id="minus" aria-label="缩小">−</button></div></div><aside class="dialog" id="notes" hidden><h2 id="note-title">新版 · 主卧电视墙</h2>
+<main class="shell"><div id="stage" role="img" aria-label="可旋转缩放的全屋三维模型"></div><div class="tools" role="group" aria-label="模型控制">
+  <div class="primary-tools">
+    <select class="control" id="view" aria-label="查看空间"><option value="home">全屋鸟瞰</option><option value="top">正上方俯视</option><option value="living">客餐厅</option><option value="media">电视墙与主卧暗门</option><option value="laundry">餐边柜</option><option value="utility">八百库移门</option><option value="storage">八百库剖视</option><option value="north">北侧功能间</option><option value="northwestBed">西北次卧</option><option value="southeast">东南次卧</option><option value="northwest">西北次卧门口</option><option value="kitchen">厨房与 COLMO 家电</option><option value="bar">承重墙三面包柜</option><option value="bath">主卫</option><option value="wash">次卫外洗手台</option><option value="commonBath">次卫</option><option value="dressing">主卧梳妆台</option><option value="island">岛台与双门</option><option value="office">三屏电竞与办公</option><option value="master">主卧</option><option value="bedside">主卧床侧隔断</option><option value="entry">玄关弧角</option><option value="terrace">南露台</option></select>
+    <button class="control" id="lights" aria-pressed="false" title="只隐藏灯具，保持室内亮度">隐藏灯具</button>
+    <button class="control control--primary" id="room-door" aria-pressed="false" hidden>打开八百库</button>
+  </div>
+  <div class="secondary-tools">
+    <button class="control" id="walls" aria-pressed="false">低墙看布置</button>
+    <button class="control" id="kitchen-door" aria-pressed="false" hidden>关闭厨房门</button>
+    <button class="control" id="study-door" aria-pressed="false" hidden>关闭电竞间门</button>
+    <button class="control" id="master-door" aria-pressed="false" hidden>打开主卧门</button>
+    <button class="control" id="northwest-door" aria-pressed="false" hidden>打开次卧门</button>
+    <button class="control" data-cabinet="all" aria-pressed="true" hidden>全景</button>
+    <button class="control" data-cabinet="north" aria-pressed="false" hidden>左柜</button>
+    <button class="control" data-cabinet="south" aria-pressed="false" hidden>右柜</button>
+  </div>
+</div><span class="compass">北 ↑（俯视时）</span><div class="bottom"><div class="hint"><strong>拖动旋转 · 滚轮缩放 · 右键平移</strong><br>手机单指旋转，双指缩放和平移。<br>总尺寸按图校准，局部尺寸待实测。</div><div class="zoom"><button class="control" id="reset">复位</button><button class="control" id="plus" aria-label="放大">＋</button><button class="control" id="minus" aria-label="缩小">−</button></div></div><aside class="dialog" id="notes" hidden><h2 id="note-title">新版 · 主卧电视墙</h2>
 <p id="new-note">主卧暗门与电视墙齐平。餐边柜收纳杯盘，洗烘移到八百库中央，左右墙均设浅柜。</p>
 <p id="old-note" hidden>次卧暗门延续电视墙饰面。洗烘并排放在餐边柜下，八百库两侧做浅柜，后墙留行李和清洁工具位。</p><p>机位、门轨、排水、通风和叠放套件待现场核实。</p>
 </aside><div id="loading" class="load"><div class="ring"></div><strong id="loadtitle">正在载入三维模型</strong><p id="progress">首次打开需要下载模型，请稍候。</p></div></main>
-<script type="module" src="model-viewer.js?v=warm-2"></script></body></html>
+<script type="module" src="model-viewer.js?v=sleep-3"></script></body></html>
